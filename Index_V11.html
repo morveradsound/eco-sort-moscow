@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Куда это бросать · сортировка</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#faf7f2;color:#1b1b1b;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ── шапка ── */
+.top{position:sticky;top:0;z-index:30;background:rgba(250,247,242,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e9e3d9}
+.topin{max-width:780px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:12px}
+.brand{flex:1;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6f6a62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step{font-size:12px;color:#8a847a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.back{border:0;background:0;font:inherit;font-size:14px;color:#2f6e96;padding:4px 0;cursor:pointer}
+
+.wrap{max-width:780px;margin:0 auto;padding:24px 18px 72px}
+h1{font-size:27px;line-height:1.14;letter-spacing:-.022em;margin:0 0 10px;font-weight:650}
+h2{font-size:17px;margin:28px 0 12px;font-weight:650;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.sub{color:#6f6a62;font-size:15px;margin:0 0 22px;max-width:34em}
+
+/* ── экран 1: три направления ── */
+.dirs{display:flex;flex-direction:column;gap:16px;margin:0 0 30px;padding:16px 0 0;border-top:1px solid #e9e3d9}
+.dh{font-size:14.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 8px}
+.dp{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 11px;border-radius:999px;border:1px solid #e4ddd1;background:#fff;font-size:13px;line-height:1.35;color:#1b1b1b}
+.pill i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+
+/* ── сетка предметов ── */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.item{background:#fff;border:1px solid #e9e3d9;border-radius:18px;padding:14px 12px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .12s ease}
+.item:active{transform:scale(.98)}
+.item .art{width:78px;height:78px}
+.item-name{font-size:14px;font-weight:600;line-height:1.25;text-align:center}
+.item-bars{display:flex;gap:4px}
+.item-bars i{height:4px;width:18px;border-radius:2px}
+
+/* ── редко принимают ── */
+.rare{background:#fff;border:1px solid #e9e3d9;border-radius:18px;margin:22px 0 0;overflow:hidden}
+.rare summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.rare summary::-webkit-details-marker{display:none}
+.rare summary .cnt{margin-left:auto;font-size:12px;color:#8a847a;font-weight:400;letter-spacing:0}
+.rare summary .ar{color:#8a847a;font-size:13px;transition:transform .15s;width:11px;text-align:center}
+.rare[open] summary .ar{transform:rotate(90deg)}
+.rare .ri{display:flex;gap:13px;padding:14px 16px;border-top:1px solid #efeae1}
+.rare .ri .art{width:46px;height:46px;flex:0 0 46px}
+.rare .ri b{display:block;font-size:14px;font-weight:640;margin-bottom:3px}
+.rare .ri p{margin:0;font-size:13.5px;color:#6f6a62;line-height:1.4}
+.rare .tail{padding:12px 16px;border-top:1px solid #efeae1;background:#faf7f2;font-size:12.5px;color:#8a847a;line-height:1.45}
+
+/* ── крупная сноска о переработке ── */
+.midnote{font-size:16px;line-height:1.5;color:#3a3631;margin:28px 0 0;letter-spacing:-.005em}
+.midnote b{font-weight:650;color:#1b1b1b}
+
+/* ── цитата ── */
+.quote{margin:18px 0 0;padding:16px 16px 14px;border-left:3px solid #cfc8bc;background:#fff;border-radius:0 16px 16px 0}
+.quote p{margin:0 0 9px;font-size:14.5px;line-height:1.5;color:#3a3631}
+.quote p b{font-weight:650;color:#1b1b1b}
+.quote cite{font-style:normal;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#8a847a;font-weight:600}
+
+/* ── кнопка внизу главного ── */
+.cta{display:block;width:100%;margin:26px 0 0;padding:15px 16px;border-radius:14px;border:1px solid #1b1b1b;background:#1b1b1b;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center;line-height:1.3}
+
+/* ── мини-плитки «выглядит не так» ── */
+.minis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0}
+@media(min-width:640px){.minis{grid-template-columns:repeat(3,1fr)}}
+.mini{background:#fff;border:1px solid #e9e3d9;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:9px;min-height:46px}
+.mini svg{width:30px;height:30px;flex:0 0 30px;color:#1b1b1b}
+.mini span{font-size:12.5px;font-weight:600;line-height:1.2}
+
+/* ── экран 2 ── */
+.catstrip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12.5px;border:1px solid #e9e3d9;background:#fff;color:#1b1b1b;opacity:.34}
+.chip.on{opacity:1;border-color:#cfc8bc}
+.chip i{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+
+.stage{background:#fff;border:1px solid #e9e3d9;border-radius:20px;padding:18px 14px 14px;margin:0 0 20px}
+.whole .art{width:136px;height:136px;margin:0 auto;display:block}
+.split{display:flex;align-items:flex-start}
+.split.divided{border-top:1px dashed #e4ddd1;margin-top:14px;padding-top:14px}
+.cell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cell+.cell{border-left:1px dashed #e4ddd1}
+.cell .art{width:72px;height:72px;margin:0 auto;display:block}
+.cell b{font-size:12px;font-weight:600;line-height:1.2;margin-top:3px;text-align:center}
+.cell .pc{font-size:10.5px;font-weight:650;line-height:1.2;text-align:center;padding:0 2px}
+
+.verdict{font-size:20px;line-height:1.32;font-weight:640;margin:0 0 8px;letter-spacing:-.015em}
+.under{font-size:15px;color:#5f5a53;margin:0 0 22px}
+
+h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#8a847a;margin:0 0 6px;font-weight:600}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:flex;flex-wrap:wrap;gap:0 13px;padding:12px 0;border-bottom:1px solid #efeae1;counter-increment:s;font-size:15px;line-height:1.4;align-items:baseline}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);flex:0 0 24px;height:24px;border-radius:50%;background:#1b1b1b;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:1px}
+.steps li .tx{flex:1 1 130px;min-width:0}
+.steps li .tg{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding-left:10px;white-space:nowrap}
+.steps li .tg.need{color:#1b1b1b}
+.steps li .tg.rec{color:#7c766d}
+.steps li .tg.may{color:#aaa39a}
+.after{font-size:13.5px;color:#5f5a53;line-height:1.45;margin:10px 0 0}
+.warn{background:#fdf3f1;border:1px solid #f0d8d2;color:#8a3a2c;border-radius:12px;padding:11px 13px;font-size:14px;margin:12px 0 0}
+
+/* зелёная рамка «А проще всего» — одна строка */
+.easy{background:#f1f4f0;border:1px solid #dde5d9;border-radius:14px;padding:12px 15px;margin:20px 0 0}
+.easy p{margin:0;font-size:15px;line-height:1.45}
+
+.note{font-size:13px;color:#8a847a;line-height:1.45;margin:14px 0 0}
+
+/* ── разделитель и шкала внутри экрана 2 ── */
+.secsplit{height:0;border-top:1px solid #ded7c9;margin:30px 0 0}
+.tlh{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:22px 0 14px}
+.tlcard{background:#fff;border:1px solid #e9e3d9;border-radius:20px;padding:14px 0 10px;margin:0}
+.tlscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:0 14px}
+.tlchart{position:relative}
+.tlaxis{position:absolute;height:8px;border-radius:4px;background:#e8e2d8}
+.tlaxis::after{content:'';position:absolute;right:-11px;top:-4px;border-left:13px solid #e8e2d8;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tick{position:absolute;width:2px;height:22px;background:#d6cfc2;transform:translateX(-1px)}
+.tdot{position:absolute;width:15px;height:15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);z-index:3}
+.lead{position:absolute;width:1px;border-left:1px dashed #cfc8bc}
+.plab{position:absolute;width:110px;font-size:11.5px;line-height:1.25}
+.plab b{display:block;font-weight:650;color:#1b1b1b}
+.alab{position:absolute;width:118px;line-height:1.2}
+.alab b{display:block;font-size:11.5px;font-weight:650;color:#1b1b1b}
+.alab span{display:block;font-size:10px;color:#8a847a;margin-top:1px}
+
+.tlnote{font-size:13px;color:#8a847a;line-height:1.5;margin:14px 0 0}
+.tlnote b{color:#5f5a53;font-weight:650}
+.close{font-size:17px;line-height:1.45;margin:26px 0 0;color:#1b1b1b}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="s-cup" viewBox="0 0 120 120">
+    <path d="M34 44 L46 106 Q47 110 51 110 L69 110 Q73 110 74 106 L86 44 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M38 62 L42 82 L78 82 L82 62 Z" fill="currentColor" opacity=".12"/>
+    <path d="M30 34 Q30 30 34 30 L86 30 Q90 30 90 34 L88 44 L32 44 Z" fill="currentColor" opacity=".16"/>
+    <path d="M30 34 Q30 30 34 30 L86 30 Q90 30 90 34 L88 44 L32 44 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="s-wrap" viewBox="0 0 120 120">
+    <path d="M24 50 L96 44 L99 84 L28 90 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M33 51 L36 89" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+    <path d="M87 45 L89 85" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+  </symbol>
+  <symbol id="s-paperbag" viewBox="0 0 120 120">
+    <path d="M44 46 V33 Q44 28 49 28 H53 Q58 28 58 33 V46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M62 46 V33 Q62 28 67 28 H71 Q76 28 76 33 V46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 46 L88 46 L84 108 L36 108 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 52 L88 52" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+  </symbol>
+  <symbol id="s-plastic" viewBox="0 0 120 120">
+    <path d="M36 52 V37 Q36 29 45 29 Q51 29 51 37 V50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M69 50 V37 Q69 29 77 29 Q84 29 84 37 V52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M26 56 Q26 50 32 50 H88 Q94 50 94 56 L90 106 Q90 111 85 111 H35 Q30 111 30 106 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M41 64 L41 102" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3"/>
+  </symbol>
+  <symbol id="s-pet" viewBox="0 0 120 120">
+    <path d="M50 24 V32 Q50 36 44 42 Q38 48 38 58 V96 Q38 104 46 104 H74 Q82 104 82 96 V58 Q82 48 76 42 Q70 36 70 32 V24" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="41" y="60" width="38" height="22" rx="3" fill="currentColor" opacity=".13"/>
+    <rect x="48" y="12" width="24" height="12" rx="3" fill="currentColor" opacity=".28"/>
+    <rect x="48" y="12" width="24" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+  <symbol id="s-can" viewBox="0 0 120 120">
+    <path d="M36 34 V98 Q36 104 42 104 H78 Q84 104 84 98 V34" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="60" cy="34" rx="24" ry="7" fill="currentColor" opacity=".18"/>
+    <ellipse cx="60" cy="34" rx="24" ry="7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="60" cy="31.5" rx="7" ry="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M42 48 V90" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".28"/>
+  </symbol>
+  <symbol id="s-glass" viewBox="0 0 120 120">
+    <path d="M48 26 V34 Q48 42 42 50 Q36 58 36 70 V100 Q36 106 42 106 H78 Q84 106 84 100 V70 Q84 58 78 50 Q72 42 72 34 V26" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="45" y="72" width="30" height="22" rx="2" fill="currentColor" opacity=".12"/>
+    <rect x="45" y="72" width="30" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>
+    <rect x="46" y="14" width="28" height="14" rx="2" fill="currentColor" opacity=".3"/>
+    <rect x="46" y="14" width="28" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+  <symbol id="s-food" viewBox="0 0 120 120">
+    <path d="M60 42 C48 42 43 52 47 60 C50 66 52 70 52 78 C52 90 56 94 60 94 C64 94 68 90 68 78 C68 70 70 66 73 60 C77 52 72 42 60 42 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 42 V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 32 C68 24 78 26 80 31 C74 39 64 39 60 34" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="s-receipt" viewBox="0 0 120 120">
+    <path d="M38 20 H82 V99 L75 93 L68 99 L61 93 L54 99 L47 93 L38 99 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M46 36 H74 M46 48 H74 M46 60 H64" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/>
+  </symbol>
+  <symbol id="s-battery" viewBox="0 0 120 120">
+    <rect x="50" y="14" width="20" height="11" rx="3" fill="currentColor" opacity=".25"/>
+    <rect x="50" y="14" width="20" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+    <rect x="40" y="25" width="40" height="76" rx="7" fill="#fff" stroke="currentColor" stroke-width="3"/>
+    <path d="M40 43 H80" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/>
+    <path d="M60 58 V70 M54 64 H66" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <path d="M54 82 H66" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+  </symbol>
+  <symbol id="s-tetra" viewBox="0 0 120 120">
+    <path d="M34 52 L74 40 L90 52 V98 L50 110 L34 98 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M34 52 L50 64 L90 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 64 V110" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/>
+  </symbol>
+
+  <symbol id="s-chips" viewBox="0 0 120 120">
+    <path d="M28 38 Q28 34 32 34 H88 Q92 34 92 38 V102 Q92 106 88 106 H32 Q28 106 28 102 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 46 H90 M30 94 H90" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35" stroke-dasharray="4 4"/>
+    <path d="M74 58 Q82 66 74 80" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".3"/>
+    <path d="M40 60 Q46 66 40 76" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".22"/>
+  </symbol>
+  <symbol id="s-egg" viewBox="0 0 120 120">
+    <path d="M18 60 Q18 52 26 52 H94 Q102 52 102 60 V92 Q102 100 94 100 H26 Q18 100 18 92 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 52 Q30 34 45 34 Q60 34 60 52" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 52 Q60 34 75 34 Q90 34 90 52" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 72 H96 M24 86 H96" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3"/>
+  </symbol>
+  <symbol id="s-brush" viewBox="0 0 120 120">
+    <g transform="rotate(-14 60 60)">
+      <rect x="47" y="34" width="16" height="64" rx="8" fill="#fff" stroke="currentColor" stroke-width="3"/>
+      <rect x="40" y="20" width="30" height="16" rx="5" fill="currentColor" opacity=".14"/>
+      <rect x="40" y="20" width="30" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M45 20 V11 M52 20 V11 M59 20 V11 M66 20 V11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="s-foil" viewBox="0 0 120 120">
+    <path d="M22 46 L96 40 L99 82 L25 88 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M27 55 L97 49 M29 66 L99 60 M31 77 L101 71" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".3"/>
+    <path d="M22 46 Q28 42 34 46 Q40 50 46 46" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="s-filter" viewBox="0 0 120 120">
+    <path d="M34 44 H86 Q92 44 92 50 V96 Q92 102 86 102 H34 Q28 102 28 96 V50 Q28 44 34 44 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M40 44 V36 Q40 28 50 28 H70 Q80 28 80 36 V44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M44 62 H76 M44 74 H70 M44 86 H66" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".32"/>
+  </symbol>
+
+  <symbol id="part-lid" viewBox="0 0 120 120">
+    <path d="M20 50 Q20 41 29 41 L91 41 Q100 41 100 50 L94 71 Q93 78 85 78 L35 78 Q27 78 26 71 Z" fill="#fff" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M28 71 Q27 78 35 78 L85 78 Q93 78 94 71" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".38"/>
+  </symbol>
+  <symbol id="part-cupbody" viewBox="0 0 120 120">
+    <path d="M28 40 L43 104 Q44 110 50 110 L70 110 Q76 110 77 104 L92 40 Z" fill="#fff" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M34 62 L39 84 L81 84 L86 62 Z" fill="currentColor" opacity=".12"/>
+  </symbol>
+  <symbol id="part-petcap" viewBox="0 0 120 120">
+    <rect x="32" y="46" width="56" height="28" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.4"/>
+    <path d="M32 55 H88 M32 65 H88" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+  </symbol>
+  <symbol id="part-petfilm" viewBox="0 0 120 120">
+    <path d="M22 44 H98 Q92 62 98 80 H22 Q28 62 22 44 Z" fill="currentColor" opacity=".1"/>
+    <path d="M22 44 H98 Q92 62 98 80 H22 Q28 62 22 44 Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="7 5"/>
+  </symbol>
+  <symbol id="part-petbody" viewBox="0 0 120 120">
+    <path d="M50 16 V30 Q50 36 44 42 Q38 48 38 58 V96 Q38 104 46 104 H74 Q82 104 82 96 V58 Q82 48 76 42 Q70 36 70 30 V16" fill="#fff" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M48 16 H72" stroke="currentColor" stroke-width="1.6" opacity=".35"/>
+  </symbol>
+  <symbol id="part-gcap" viewBox="0 0 120 120">
+    <path d="M28 44 H92 V60 Q92 74 78 74 H42 Q28 74 28 60 Z" fill="#fff" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M39 44 V62 M53 44 V64 M67 44 V64 M81 44 V62" stroke="currentColor" stroke-width="1.3" opacity=".32"/>
+  </symbol>
+  <symbol id="part-gbody" viewBox="0 0 120 120">
+    <path d="M48 16 V32 Q48 42 42 50 Q36 58 36 70 V100 Q36 106 42 106 H78 Q84 106 84 100 V70 Q84 58 78 50 Q72 42 72 32 V16" fill="#fff" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M46 16 H74" stroke="currentColor" stroke-width="1.6" opacity=".35"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="topin">
+    <button class="back" id="back" hidden>← Назад</button>
+    <div class="brand" id="brand">Куда это бросать · сортировка</div>
+    <div class="step" id="step">1 из 3</div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* ───────────── данные ───────────── */
+
+const CATS = [
+  { id:'paper',   name:'Бумага',           color:'#8f5300' },
+  { id:'plastic', name:'Пластик',          color:'#0a5fae' },
+  { id:'metal',   name:'Металл',           color:'#586a7d' },
+  { id:'glass',   name:'Стекло',           color:'#0b7440' },
+  { id:'tetra',   name:'Тетрапак',         color:'#077b88' },
+  { id:'mixed',   name:'Смешанные отходы', color:'#2b2825' },
+  { id:'hazard',  name:'Опасные отходы',   color:'#a51e12' }
+];
+
+const REC = ['paper','plastic','metal','glass','tetra'];
+
+const GREASE = {
+  's-wrap':     '<ellipse cx="58" cy="70" rx="14" ry="9"/><ellipse cx="80" cy="56" rx="8" ry="6"/><ellipse cx="45" cy="56" rx="5" ry="3.5"/>',
+  's-paperbag': '<ellipse cx="52" cy="86" rx="13" ry="9"/><ellipse cx="73" cy="68" rx="9" ry="6"/><ellipse cx="61" cy="99" rx="5" ry="3"/>',
+  's-plastic':  '<ellipse cx="54" cy="84" rx="13" ry="9"/><ellipse cx="77" cy="67" rx="8" ry="6"/>'
+};
+
+/* три уровня: нужно / рекомендуется / можно */
+const N = x => ({ t:'need', l:'нужно',         x:x });
+const R = x => ({ t:'rec',  l:'рекомендуется',  x:x });
+const O = x => ({ t:'may',  l:'можно',         x:x });
+
+const ITEMS = [
+  {
+    id:'cup', title:'Кофейный стаканчик',
+    art:'s-cup', cats:['plastic','mixed'],
+    verdict:'Крышка — во вторсырьё. Стаканчик — в смешанные отходы.',
+    under:'Стаканчик — бумага, склеенная с тонкой плёнкой.',
+    steps:[
+      N('Ополоснуть → вылить остаток'),
+      N('Снять крышку — она из другого материала')
+    ],
+    parts:[
+      { name:'Крышка',    cat:'plastic', years:100, art:'part-lid' },
+      { name:'Стаканчик', cat:'mixed',   years:30,  art:'part-cupbody' }
+    ],
+    one:'А проще всего — налить в свою кружку.'
+  },
+  {
+    id:'wrap', title:'Бумажная обёртка от еды',
+    art:'s-wrap', cats:['paper','mixed'],
+    duo:[
+      { cap:'Чистая и сухая',    cat:'paper', bin:'Бумага' },
+      { cap:'Жирная или мокрая', cat:'mixed', bin:'Смешанные отходы' }
+    ],
+    verdict:'Чистая, сухая и без плёнки — во вторсырьё. Жирная, мокрая или ламинированная — в смешанные отходы.',
+    stepsTitle:'Если обёртка чистая',
+    steps:[
+      N('Проверить надрыв: виден слой плёнки — значит, ламинированная'),
+      O('Смять')
+    ],
+    parts:[ { name:'Бумага', cat:'paper', years:0.25 } ],
+    one:'А проще всего — пообедать с тарелкой за столом, а не на ходу.',
+    note:'Остатки еды загрязняют вторсырьё и могут сделать весь бак непригодным для переработки. Мокрая бумага — тоже.'
+  },
+  {
+    id:'pet', title:'ПЭТ-бутылка',
+    art:'s-pet', cats:['plastic','mixed'],
+    verdict:'Бутылка и крышка — во вторсырьё. Проверить наклейки.',
+    under:'Если плёнка повторяет форму бутылки — это термоусадочная плёнка, другой материал для смешанных отходов.',
+    steps:[
+      N('Ополоснуть → вылить остаток'),
+      N('Снять термоусадочную плёнку'),
+      R('Смять бутылку')
+    ],
+    after:'Крышку и обычные наклейки можно оставить.',
+    parts:[
+      { name:'Крышка',  cat:'plastic', years:100, art:'part-petcap' },
+      { name:'Плёнка',  cat:'mixed',   years:200, art:'part-petfilm' },
+      { name:'Бутылка', cat:'plastic', years:450, art:'part-petbody' }
+    ],
+    one:'А проще всего — своя бутылка.'
+  },
+  {
+    id:'can', title:'Алюминиевая банка',
+    art:'s-can', cats:['metal'],
+    verdict:'Целиком во вторсырьё.',
+    steps:[
+      N('Ополоснуть → вылить остаток'),
+      R('Смять банку')
+    ],
+    parts:[ { name:'Банка', cat:'metal', years:200 } ],
+    note:'Алюминий плавится без потери качества: из старой банки делают новую.'
+  },
+  {
+    id:'glass', title:'Стеклянная бутылка',
+    art:'s-glass', cats:['glass','metal'],
+    verdict:'Бутылка — во вторсырьё. Крышка — по материалу.',
+    steps:[
+      N('Ополоснуть → вылить остаток'),
+      R('Отделить крышку и выбросить по материалу: пластик или металл'),
+      O('Бумажную этикетку можно оставить')
+    ],
+    parts:[
+      { name:'Крышка',  sub:'Вторсырьё', cat:'metal', years:100,  art:'part-gcap' },
+      { name:'Бутылка', cat:'glass',     years:null, art:'part-gbody' }
+    ],
+    warn:'Не разбивать специально — осколки опасны для тех, кто выносит мусор.',
+    note:'Стекло можно переплавлять сколько угодно раз — оно не теряет качества. В исключениях — керамика, фаянс, хрусталь и оконное стекло.'
+  },
+  {
+    id:'tetra', title:'Пакет от сока или молока',
+    art:'s-tetra', cats:['tetra'],
+    verdict:'Во вторсырьё — тетрапак, не бумага.',
+    steps:[
+      N('Ополоснуть → вылить остаток')
+    ],
+    parts:[ { name:'Упаковка', cat:'tetra', years:30 } ],
+    note:'Тетрапак — картон, ламинированный полиэтиленом. У некоторых упаковок внутри есть ещё и фольга.'
+  },
+  {
+    id:'bag', title:'Бумажный пакет',
+    art:'s-paperbag', cats:['paper','mixed'],
+    duo:[
+      { cap:'Чистый и сухой',    cat:'paper', bin:'Бумага' },
+      { cap:'Жирный или мокрый', cat:'mixed', bin:'Смешанные отходы' }
+    ],
+    verdict:'Чистый, сухой и без плёнки — во вторсырьё. Жирный, мокрый или ламинированный — в смешанные отходы.',
+    stepsTitle:'Если пакет чистый',
+    steps:[
+      N('Снять ручки и пластиковое окошко, если они есть'),
+      N('Проверить, нет ли ламинации: порвать угол'),
+      O('Сложить по сгибам')
+    ],
+    parts:[ { name:'Бумага', cat:'paper', years:0.25 } ],
+    one:'А проще всего — своя сумка.',
+    note:'Ламинированный пакет блестит и не рвётся как бумага. Значит, внутри плёнка — и это уже не макулатура.'
+  },
+  {
+    id:'food', title:'Остатки еды',
+    art:'s-food', cats:['mixed'],
+    verdict:'Смешанные отходы.',
+    under:'Подготовка не нужна.',
+    steps:[],
+    parts:[ { name:'Органика', cat:'mixed', years:0.25 } ],
+    note:'Остатки еды загрязняют вторсырьё и могут сделать его непригодным для переработки.'
+  },
+  {
+    id:'receipt', title:'Кассовый чек',
+    art:'s-receipt', cats:['mixed'],
+    verdict:'Смешанные отходы.',
+    under:'Подготовка не нужна.',
+    steps:[],
+    parts:[ { name:'Бумага с покрытием', cat:'mixed', years:0.5 } ],
+    note:'Чек — это бумага с покрытием. В варке макулатуры он даёт брак всей партии.'
+  },
+  {
+    id:'battery', title:'Батарейка',
+    art:'s-battery', cats:['hazard'],
+    verdict:'Не в бак. Только отдельная точка приёма.',
+    under:'Храни отдельно и отнеси в пункт приёма батареек.',
+    steps:[
+      N('Найти пункт приёма батареек'),
+      N('Не разбирать и не прокалывать'),
+      O('Заклеить клеммы скотчем')
+    ],
+    parts:[],
+    noTime:'Тяжёлые металлы не исчезают — они вымываются. Поэтому у батарейки нет «срока разложения», есть только правильная точка приёма.',
+    note:'Заклеенные клеммы — это не формальность: так батарейка не замкнётся в общем контейнере.'
+  }
+];
+
+const RARE = [
+  {
+    title:'Пластиковый пакет', art:'s-plastic',
+    x:'Мягкую плёнку принимают далеко не везде. Если на баке нет слова «пакеты» или «плёнка» — это смешанные отходы, как бы ни выглядел пакет. Чистый и сухой — ещё не значит «примут».'
+  }
+];
+
+/* «Выглядит не так, как перерабатывается» */
+const NOTS = [
+  { n:'Бумажный стаканчик', a:'s-cup' },
+  { n:'Чек',                a:'s-receipt' },
+  { n:'Упаковка от чипсов', a:'s-chips' },
+  { n:'Упаковка от яиц',    a:'s-egg' },
+  { n:'Зубная щётка',       a:'s-brush' },
+  { n:'Фольга',             a:'s-foil' },
+  { n:'Фильтр для воды',    a:'s-filter' }
+];
+
+/* ───────────── утилиты ───────────── */
+
+const app = document.getElementById('app');
+const stepEl = document.getElementById('step');
+const backEl = document.getElementById('back');
+const brandEl = document.getElementById('brand');
+
+const cat = id => CATS.find(c => c.id === id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function artSVG(symbol, greasy, cls) {
+  let inner = '<use href="#' + symbol + '"/>';
+  if (greasy && GREASE[symbol]) inner += '<g fill="#c08a52" opacity=".5">' + GREASE[symbol] + '</g>';
+  return '<svg class="' + (cls || 'art') + '" viewBox="0 0 120 120" aria-hidden="true">' + inner + '</svg>';
+}
+
+function plural(n, one, few, many) {
+  const n100 = Math.abs(n) % 100, n10 = n100 % 10;
+  if (n100 > 10 && n100 < 20) return many;
+  if (n10 === 1) return one;
+  if (n10 >= 2 && n10 <= 4) return few;
+  return many;
+}
+
+function yearsLabel(y) {
+  if (y === null || y === undefined) return 'не разлагается';
+  if (y < 1) {
+    const m = Math.round(y * 12);
+    return m + ' ' + plural(m, 'месяц', 'месяца', 'месяцев');
+  }
+  const v = Math.round(y);
+  return v + ' ' + plural(v, 'год', 'года', 'лет');
+}
+
+/* ───────────── шкала ───────────── */
+
+const SCALE = [
+  { y:0.25, p:5  },
+  { y:1,    p:16 },
+  { y:20,   p:36 },
+  { y:80,   p:54 },
+  { y:400,  p:72 },
+  { y:1000, p:88 }
+];
+
+function posYear(y) {
+  if (y === null || y === undefined) return 95;
+  if (y <= 0) return 0;
+  if (y <= SCALE[0].y) return SCALE[0].p * (y / SCALE[0].y);
+  for (let i = 0; i < SCALE.length - 1; i++) {
+    const a = SCALE[i], b = SCALE[i + 1];
+    if (y <= b.y) {
+      const t = (Math.log(y) - Math.log(a.y)) / (Math.log(b.y) - Math.log(a.y));
+      return a.p + t * (b.p - a.p);
+    }
+  }
+  return SCALE[SCALE.length - 1].p;
+}
+
+const TICKS = [
+  { y:0,    a:'0' },
+  { y:1,    a:'1 год' },
+  { y:20,   a:'20 лет',   b:'ипотека' },
+  { y:80,   a:'80 лет',   b:'жизнь человека' },
+  { y:400,  a:'400 лет',  b:'гренландская акула' },
+  { y:1000, a:'1000 лет', b:'баобаб' }
+];
+
+function timelineHTML(it) {
+  const W = 660;
+  const PAD = 30;
+  const plotW = W - PAD * 2;
+  const TIER = 36;
+
+  const X = y => PAD + posYear(y) / 100 * plotW;
+
+  const parts = it.parts
+    .map(p => Object.assign({}, p, { x: X(p.years) }))
+    .sort((a, b) => a.x - b.x);
+
+  const anchors = TICKS
+    .map(o => Object.assign({}, o, { x: X(o.y) }))
+    .sort((a, b) => a.x - b.x);
+
+  function assignTiers(list, minGap) {
+    const last = [];
+    list.forEach(o => {
+      let t = 0;
+      while (last[t] !== undefined && o.x - last[t] < minGap) t++;
+      last[t] = o.x;
+      o.tier = t;
+    });
+    return Math.max(1, last.length);
+  }
+
+  const partTiers = assignTiers(parts, 114);
+  const anchorTiers = assignTiers(anchors, 96);
+
+  const AXIS_Y = 58 + (partTiers - 1) * TIER;
+  const chartH = AXIS_Y + 14 + anchorTiers * 30 + 6;
+
+  function labelPos(x, w) {
+    if (x < w / 2 + 6) return 'left:' + Math.round(x - 4) + 'px;text-align:left';
+    if (x > W - w / 2 - 6) return 'left:' + Math.round(x + 4) + 'px;text-align:right;transform:translateX(-100%)';
+    return 'left:' + Math.round(x) + 'px;transform:translateX(-50%);text-align:center';
+  }
+
+  let c = '<div class="tlchart" style="width:' + W + 'px;height:' + chartH + 'px">';
+
+  c += '<div class="tlaxis" style="left:' + PAD + 'px;width:' + plotW + 'px;top:' + AXIS_Y + 'px"></div>';
+
+  anchors.forEach(a => {
+    c += '<div class="tick" style="left:' + a.x.toFixed(1) + 'px;top:' + (AXIS_Y - 7) + 'px"></div>';
+    const top = AXIS_Y + 16 + a.tier * 30;
+    c += '<div class="alab" style="top:' + top + 'px;' + labelPos(a.x, 118) + '">'
+       + '<b>' + a.a + '</b>' + (a.b ? '<span>' + a.b + '</span>' : '')
+       + '</div>';
+  });
+
+  const drawn = {};
+  parts.forEach(p => {
+    const col = cat(p.cat).color;
+    const key = Math.round(p.x);
+    let dx = 0;
+    if (drawn[key]) dx = 9;
+    drawn[key] = 1;
+
+    c += '<div class="tdot" style="left:' + (p.x + dx).toFixed(1) + 'px;top:' + (AXIS_Y - 3) + 'px;background:' + col + '"></div>';
+
+    const top = AXIS_Y - 46 - (p.tier || 0) * TIER;
+    const leadTop = top + 18;
+    c += '<div class="lead" style="left:' + p.x.toFixed(1) + 'px;top:' + leadTop + 'px;height:' + Math.max(4, AXIS_Y - leadTop) + 'px"></div>';
+    c += '<div class="plab" style="top:' + top + 'px;' + labelPos(p.x, 110) + '">'
+       + '<b>' + esc(p.name) + ' — ' + esc(yearsLabel(p.years)) + '</b>'
+       + '</div>';
+  });
+
+  c += '</div>';
+
+  return '<div class="tlcard"><div class="tlscroll">' + c + '</div></div>';
+}
+
+/* ───────────── экран 1 ───────────── */
+
+function pill(id, label) {
+  const c = cat(id);
+  return '<span class="pill"><i style="background:' + c.color + '"></i>' + esc(label) + '</span>';
+}
+
+function dirsHTML() {
+  const pills = REC.map(id => pill(id, cat(id).name.toLowerCase())).join('');
+  return '<div class="dirs">'
+    + '<div class="dir">'
+      + '<div class="dh">Вторсырьё</div>'
+      + '<div class="dp">' + pills + '</div>'
+    + '</div>'
+    + '<div class="dir">'
+      + '<div class="dh">Смешанные отходы</div>'
+      + '<div class="dp">' + pill('mixed','загрязнённые, смешанные и органические отходы') + '</div>'
+    + '</div>'
+    + '<div class="dir">'
+      + '<div class="dh">Опасные отходы</div>'
+      + '<div class="dp">' + pill('hazard','батарейки, лампы, техника, лекарства, шины') + '</div>'
+    + '</div>'
+    + '</div>';
+}
+
+function screenPicker() {
+  let h = '<h1>Что у тебя в руке?</h1>';
+  h += '<p class="sub">Выбери предмет — покажем, куда его бросать и почему.</p>';
+
+  h += dirsHTML();
+
+  h += '<h2>Десять предметов, которые чаще всего оказываются в мусоре</h2>';
+  h += '<div class="grid">';
+  ITEMS.forEach(it => {
+    const bars = it.cats.map(c => '<i style="background:' + cat(c).color + '"></i>').join('');
+    h += '<button class="item" data-open="' + it.id + '">'
+      + artSVG(it.art, false)
+      + '<span class="item-name">' + esc(it.title) + '</span>'
+      + '<span class="item-bars">' + bars + '</span>'
+      + '</button>';
+  });
+  h += '</div>';
+
+  h += '<details class="rare">'
+    + '<summary>Редко принимают <span class="cnt">' + RARE.length + ' предмет</span><span class="ar">›</span></summary>'
+    + RARE.map(r => '<div class="ri">' + artSVG(r.art, false)
+        + '<div><b>' + esc(r.title) + '</b><p>' + esc(r.x) + '</p></div></div>').join('')
+    + '<div class="tail">Это те случаи, где ответ зависит от места. Если на баке не написано обратное — смешанные отходы.</div>'
+    + '</details>';
+
+  h += '<p class="midnote"><b>Принимается ≠ переработано.</b> Бак — только начало маршрута. И вторсырьё, и смешанные отходы дальше проходят сортировку, а на переработку уходит отобранное сырьё.</p>';
+
+  h += '<blockquote class="quote">'
+    + '<p><b>Только представьте.</b> В кузове мусоровоза отходы сжимают, чтобы не возить пустой воздух. Коэффициент сжатия — 1 к 6. Получается, небольшое количество смешанных отходов, отправленное в синий бак, испортит не только соседнюю пластиковую бутылку, но и остальное вторсырьё.</p>'
+    + '<cite>Экотехпром</cite>'
+    + '</blockquote>';
+
+  h += '<button class="cta" id="more">Как узнать больше о мусоре и переработке?</button>';
+
+  h += '<h2>Выглядит не так, как перерабатывается</h2>';
+  h += '<div class="minis">' + NOTS.map(o =>
+      '<div class="mini">' + artSVG(o.a, false, '') + '<span>' + esc(o.n) + '</span></div>'
+    ).join('') + '</div>';
+
+  app.innerHTML = h;
+  app.querySelectorAll('[data-open]').forEach(b => {
+    b.addEventListener('click', () => go(2, b.dataset.open));
+  });
+  document.getElementById('more').addEventListener('click', () => go(3, current));
+}
+
+/* ───────────── экран 2: предмет + шкала ───────────── */
+
+function screenItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+
+  let h = '<div class="catstrip">';
+  CATS.forEach(c => {
+    h += '<span class="chip' + (it.cats.indexOf(c.id) >= 0 ? ' on' : '') + '">'
+      + '<i style="background:' + c.color + '"></i>' + c.name + '</span>';
+  });
+  h += '</div>';
+
+  h += '<h1>' + esc(it.title) + '</h1>';
+
+  h += '<div class="stage">';
+
+  if (it.duo) {
+    h += '<div class="split">';
+    it.duo.forEach((d, i) => {
+      h += '<div class="cell">'
+        + artSVG(it.art, i === 1)
+        + '<b>' + esc(d.cap) + '</b>'
+        + '<span class="pc" style="color:' + cat(d.cat).color + '">' + esc(d.bin) + '</span>'
+        + '</div>';
+    });
+    h += '</div>';
+  } else if (it.parts.length > 1) {
+    h += '<div class="whole">' + artSVG(it.art, false) + '</div>';
+    h += '<div class="split divided">';
+    it.parts.forEach(p => {
+      h += '<div class="cell">'
+        + artSVG(p.art || it.art, false)
+        + '<b>' + esc(p.name) + '</b>'
+        + '<span class="pc" style="color:' + cat(p.cat).color + '">' + esc(p.sub || cat(p.cat).name) + '</span>'
+        + '</div>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="whole">' + artSVG(it.art, false) + '</div>';
+  }
+
+  h += '</div>';
+
+  h += '<p class="verdict">' + esc(it.verdict) + '</p>';
+  if (it.under) h += '<p class="under">' + esc(it.under) + '</p>';
+
+  if (it.steps && it.steps.length) {
+    h += '<h3>' + esc(it.stepsTitle || 'Перед тем, как бросить') + '</h3>';
+    h += '<ol class="steps">' + it.steps.map(s =>
+      '<li><span class="tx">' + esc(s.x) + '</span>'
+      + '<em class="tg ' + s.t + '">' + s.l + '</em></li>'
+    ).join('') + '</ol>';
+    if (it.after) h += '<p class="after">' + esc(it.after) + '</p>';
+  }
+
+  if (it.warn) h += '<div class="warn">' + esc(it.warn) + '</div>';
+
+  if (it.one) h += '<div class="easy"><p>' + esc(it.one) + '</p></div>';
+
+  if (it.note) h += '<p class="note">' + esc(it.note) + '</p>';
+
+  if (it.noTime) {
+    h += '<div class="note" style="border-top:1px solid #efeae1;padding-top:14px;margin-top:22px">' + esc(it.noTime) + '</div>';
+  } else {
+    h += '<div class="secsplit"></div>';
+    h += '<h2 class="tlh">Сколько пролежит в природе</h2>';
+    h += timelineHTML(it);
+    if (it.duo) {
+      h += '<p class="tlnote">Пятно жира не меняет срок. Оно меняет только то, что такую бумагу нельзя переработать.</p>';
+    }
+    h += '<p class="close">Теперь ты знаешь больше. Помоги вещам попасть на верный маршрут.</p>';
+    h += '<p class="tlnote" style="margin-top:20px">Срок — сколько предмет «пролежит» в природе, на основе оценки по открытым источникам. Точное время зависит от условий.</p>';
+  }
+
+  app.innerHTML = h;
+}
+
+/* ───────────── экран 3: полезные материалы ───────────── */
+
+function screenMore() {
+  let h = '<h1>Как узнать больше о мусоре и переработке?</h1>';
+  h += '<p class="sub">Страница в разработке. Полезные материалы на сайте Экотехпром и Экоцентр «Сборка».</p>';
+  app.innerHTML = h;
+}
+
+/* ───────────── роутер ───────────── */
+
+let screen = 1, current = null;
+
+function go(s, id) {
+  screen = s;
+  if (id) current = id;
+  draw();
+  window.scrollTo(0, 0);
+}
+
+function draw() {
+  stepEl.textContent = screen + ' из 3';
+  backEl.hidden = screen === 1;
+
+  if (screen === 1) { brandEl.textContent = 'Куда это бросать · сортировка'; screenPicker(); }
+  if (screen === 2) { brandEl.textContent = ITEMS.find(i => i.id === current).title; screenItem(current); }
+  if (screen === 3) { brandEl.textContent = 'Как узнать больше'; screenMore(); }
+}
+
+backEl.addEventListener('click', () => {
+  if (screen === 3) go(1, current);
+  else if (screen === 2) go(1, current);
+});
+
+draw();
+</script>
+</body>
+</html>
