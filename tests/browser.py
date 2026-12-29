@@ -220,6 +220,29 @@ def check_app(browser, width):
         expect(page.locator(".directions")).to_be_visible()
     page.locator("#back").click()
     expect(heading).to_have_text("Сортировка мусора")
+    for route in ("quiz", "progress"):
+        tile = page.locator(f'[data-route="{route}"]')
+        expect(tile).to_be_disabled()
+        expect(tile).to_contain_text("Скоро")
+    page.locator('[data-route="places"]').click()
+    expect(heading).to_have_text("Где сдать")
+    check_width(page)
+    links = page.locator(".places a")
+    destinations = ["https://recycle.mos.ru/", ECO, "https://eco-pro.ru/about/services/bells/",
+                    "https://fgisopvk.ru/"]
+    expect(links).to_have_count(len(destinations))
+    for link, destination in zip(links.all(), destinations):
+        expect(link).to_have_attribute("href", destination)
+        expect(link).to_have_attribute("rel", "noopener noreferrer")
+        # Проверяем переход без сетевых запросов к сторонним сайтам в CI.
+        page.context.route(destination, lambda route: route.fulfill(status=200, body="OK"))
+        with page.expect_popup() as popup:
+            link.click()
+        expect(popup.value).to_have_url(destination)
+        popup.value.close()
+        expect(heading).to_have_text("Где сдать")
+    page.locator("#back").click()
+    expect(heading).to_have_text("Сортировка мусора")
     for item, control in [("wrap", "#back"), ("bag", "#practice")]:
         page.goto(url + f"#/learn/{item}")
         page.locator(control).click()
@@ -227,7 +250,7 @@ def check_app(browser, width):
         expect(page.locator(".verdict")).to_be_visible()
     assert not errors, errors
     page.close()
-    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 3 направления и возврат — OK")
+    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 3 направления, 4 ссылки, «Скоро» и возврат — OK")
 
 
 if __name__ == "__main__":

@@ -192,11 +192,16 @@ body{padding:0 env(safe-area-inset-right) max(env(safe-area-inset-bottom),var(--
 .secondary{display:flex;flex-direction:column;align-items:start}
 .secondary svg{width:38px;height:38px;margin-bottom:14px}
 .row svg{width:28px;height:28px;flex:none;color:#586a7d}
-.row:after{content:'›';margin-left:auto;color:#6f6a62;font-size:23px}
+.tile:disabled{cursor:default;opacity:1}
+.row .soon{margin:0 0 0 auto;font-weight:600}
+.places a{display:block;padding:10px 0;overflow-wrap:anywhere}
+.places h2{margin:0}
+.places section+section{padding-top:6px}
+.places{padding-top:8px}
 .progress{background:transparent;border-color:transparent;color:#5f5a53;padding-block:8px}
 .progress strong{font-size:15px;font-weight:500}
-.tile:active{background:#e9e3d9}
-@media(hover:hover){.tile:hover,.item:hover{border-color:#6f6a62}}
+.tile:enabled:active{background:#e9e3d9}
+@media(hover:hover){.tile:enabled:hover,.item:hover{border-color:#6f6a62}}
 :focus-visible{outline:3px solid #2f6e96;outline-offset:3px}
 h1:focus{outline:none}
 @media(max-width:480px){
@@ -902,7 +907,7 @@ function screenItem(id) {
 
 const sections = {
   learn: ['Узнать больше', 'Материалы, маркировка и переработка'],
-  places: ['Где сдать', 'Контейнеры и пункты приёма в Москве', 'Здесь появятся сведения о московских контейнерах и специальных пунктах приёма.'],
+  places: ['Где сдать', 'Контейнеры и пункты приёма в Москве'],
   quiz: ['Проверить себя', 'Тренажёр по сортировке', 'Здесь можно будет потренироваться на бытовых примерах и разобрать ответы.'],
   progress: ['Мой прогресс', '', 'Здесь появятся достижения, освоенные предметы и задания для работы над ошибками.']
 };
@@ -914,9 +919,10 @@ function icon(path, color) {
 function screenHome() {
   const pin = icon('M16 29S6 19 6 12a10 10 0 1 1 20 0c0 7-10 17-10 17ZM20 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0','#0b7440');
   function tile(id, style, image) {
-    const [title, subtitle] = sections[id];
-    return `<button class="tile ${style}" data-route="${id}">${image}
-      <span><strong>${title}</strong>${subtitle ? '<small>'+subtitle+'</small>' : ''}</span></button>`;
+    const [title, subtitle, pending] = sections[id];
+    return `<button class="tile ${style}" data-route="${id}" ${pending ? 'disabled' : ''}>${image}
+      <span><strong>${title}</strong>${subtitle ? '<small>'+subtitle+'</small>' : ''}</span>
+      ${pending ? '<small class="soon">Скоро</small>' : ''}</button>`;
   }
   app.innerHTML = `<div class="home">
     <div class="location">${pin} Москва, включая ТиНАО</div>
@@ -940,14 +946,31 @@ function screenHome() {
       ${tile('quiz','row',icon('M26 14v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h13M10 15l6 6L29 4','#2f6e96'))}
       ${tile('progress','row progress',icon('M5 26V18M15 26V11M25 26V4M2 27h27','#6f6a62'))}
     </nav></div>`;
-  app.querySelectorAll('[data-route]').forEach(button => {
+  app.querySelectorAll('[data-route]:enabled').forEach(button => {
     button.onclick = () => go(button.dataset.route);
   });
 }
 
+function screenPlaces() {
+  const resources = [
+    ['Экоточки Москвы', 'https://recycle.mos.ru/',
+      'Найди на карте ближайший пункт и посмотри, что туда можно принести.'],
+    ['Экоцентры «Экотехпром»', SOURCES.M7[0][1],
+      'Посмотри адреса экоцентров и условия приёма, например для батареек и бумажных стаканчиков.'],
+    ['Контейнеры для пластика и стекла', SOURCES.M6[0][1],
+      'Узнай, где стоят контейнеры в форме колокола и какую упаковку в них можно положить.'],
+    ['Карта пунктов приёма опасных отходов ФЭО', 'https://fgisopvk.ru/',
+      'Выбери Москву и проверь, где принимают твой вид опасных отходов, например использованные батарейки.']
+  ];
+  app.innerHTML = `<h1>Где сдать</h1>
+    <p class="sub">У каждого пункта свои правила. Перед поездкой уточни, примут ли твой предмет, как его подготовить и когда пункт открыт.</p>
+    <article class="stage lesson places">${resources.map(([title, url, description]) =>
+      `<section><h2>${external(url, title)}</h2><p>${description}</p></section>`).join('')}</article>`;
+}
+
 function screenPending(route) {
   const [title,,description] = sections[route];
-  app.innerHTML = `<h1>${title}</h1><h2>Раздел в разработке</h2><p class="sub">${description}</p>`;
+  app.innerHTML = `<h1>${title}</h1><h2>Скоро</h2><p class="sub">${description}</p>`;
 }
 
 // Переходы внутри статической страницы. Сохраняем место в списке перед уходом.
@@ -982,6 +1005,8 @@ function draw() {
     screenPicker();
   } else if (route === 'learn') {
     screenLearn();
+  } else if (route === 'places') {
+    screenPlaces();
   } else if (direction) {
     screenDirection(direction);
   } else if (route === 'learn/pet01') {
