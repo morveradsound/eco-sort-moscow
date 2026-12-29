@@ -92,11 +92,18 @@ def check_topic(page, item):
     assert 2 <= chapters.count() <= 3
     for chapter in chapters.all():
         expect(chapter.locator("h2")).to_be_visible()
-        expect(chapter.locator("p")).to_be_visible()
+        paragraphs = chapter.locator("p").all()
+        assert paragraphs
+        for paragraph in paragraphs:
+            expect(paragraph).to_be_visible()
     expect(page.locator(".takeaway h2")).to_have_text("Главное, что стоит запомнить")
     expect(page.locator(".takeaway p")).to_be_visible()
     expect(page.locator("#practice")).to_have_text("Обратно к предмету")
     expect(page.locator("main")).not_to_contain_text("Как читать шкалу")
+    expect(page.locator("main")).not_to_contain_text("Повседневные предметы")
+    if item in ("wrap", "bag"):
+        for phrase in ("пропитка", "Вощёную бумагу", "пергамент", "серый бак"):
+            expect(page.locator("article")).to_contain_text(phrase)
     expect(page.locator(".references[open]")).to_have_count(0)
     check_width(page)
     page.locator("summary").click()
@@ -160,15 +167,33 @@ def check_app(browser, width):
     page.locator("#back").click()
     expect(heading).to_have_text("Сортировка мусора")
     page.locator('[data-route="learn"]').click()
-    expect(page.locator(".directions button")).to_have_count(4)
+    directions = page.locator(".directions")
+    expect(directions.locator("button")).to_have_count(3)
+    expect(directions.locator("strong")).to_have_text([
+        "Как работает переработка", "Материалы и маркировка", "Сложные отходы"])
+    expect(page.locator("main")).not_to_contain_text("Повседневные предметы")
+    assert directions.locator(".primary").bounding_box()["width"] == directions.bounding_box()["width"]
     check_width(page)
-    for direction, example in [("everyday", "pet"), ("materials", "wrap"),
+    for direction, example in [("recycling", "pet"), ("materials", "wrap"),
                                ("complex", "battery"), ("recycling", "can")]:
         page.locator(f'[data-go="learn/{direction}"]').click()
         expect(page).to_have_url(re.compile(f"#/learn/{direction}$"))
         check_width(page)
-        if direction == "everyday":
-            expect(page.locator(".topic")).to_have_count(10)
+        if direction == "complex":
+            expect(page.locator('[data-topic="pet"], [data-go="learn/pet01"]')).to_have_count(0)
+            expect(page.get_by_text("Мягкие пакеты и плёнка")).to_be_visible()
+        if direction == "recycling":
+            expect(page.locator(".process .streams b")).to_have_text([
+                "Синий бак", "Серый бак", "Отобрали", "Не отобрали"])
+            expect(page.locator(".process figcaption")).to_contain_text("Батарейки сдают отдельно")
+            expect(page.locator(".references[open]")).to_have_count(0)
+            page.locator("summary").click()
+            for key in ("M1", "M3"):
+                line = next(line for line in CONTENT.splitlines() if line.startswith(f"- **{key}**"))
+                href = re.search(r"https://\S+", line)[0]
+                expect(page.locator(f'.sources a[href="{href}"]')).to_be_visible()
+            check_width(page)
+            page.locator("summary").click()
         if direction == "materials":
             expect(page.locator(".chip")).to_have_count(7)
             page.locator('[data-go="learn/pet01"]').click()
@@ -194,10 +219,15 @@ def check_app(browser, width):
         page.locator("#back").click()
         expect(page.locator(".directions")).to_be_visible()
     page.locator("#back").click()
-    expect(page.locator(".menu")).to_be_visible()
+    expect(heading).to_have_text("Сортировка мусора")
+    for item, control in [("wrap", "#back"), ("bag", "#practice")]:
+        page.goto(url + f"#/learn/{item}")
+        page.locator(control).click()
+        expect(page).to_have_url(re.compile(f"#/item/{item}$"))
+        expect(page.locator(".verdict")).to_be_visible()
     assert not errors, errors
     page.close()
-    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 4 направления и возврат — OK")
+    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 3 направления и возврат — OK")
 
 
 if __name__ == "__main__":
