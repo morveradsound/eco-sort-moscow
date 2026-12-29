@@ -48,28 +48,9 @@ p{margin:0 0 12px}
 .item-bars{display:flex;gap:4px}
 .item-bars i{height:4px;width:18px;border-radius:2px}
 
-/* ── редко принимают ── */
-.rare{background:#fff;border:1px solid #e9e3d9;border-radius:18px;margin:22px 0 0;overflow:hidden}
-.rare summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em}
-.rare summary::-webkit-details-marker{display:none}
-.rare summary .cnt{margin-left:auto;font-size:12px;color:#6f6a62;font-weight:400;letter-spacing:0}
-.rare summary .ar{color:#6f6a62;font-size:13px;transition:transform .15s;width:11px;text-align:center}
-.rare[open] summary .ar{transform:rotate(90deg)}
-.rare .ri{display:flex;gap:13px;padding:14px 16px;border-top:1px solid #efeae1}
-.rare .ri .art{width:46px;height:46px;flex:0 0 46px}
-.rare .ri b{display:block;font-size:14px;font-weight:640;margin-bottom:3px}
-.rare .ri p{margin:0;font-size:13.5px;color:#6f6a62;line-height:1.4}
-.rare .tail{padding:12px 16px;border-top:1px solid #efeae1;background:#faf7f2;font-size:12.5px;color:#6f6a62;line-height:1.45}
-
 /* ── крупная сноска о переработке ── */
 .midnote{font-size:16px;line-height:1.5;color:#3a3631;margin:28px 0 0;letter-spacing:-.005em}
 .midnote b{font-weight:650;color:#1b1b1b}
-
-/* ── цитата ── */
-.quote{margin:18px 0 0;padding:16px 16px 14px;border-left:3px solid #cfc8bc;background:#fff;border-radius:0 16px 16px 0}
-.quote p{margin:0 0 9px;font-size:14.5px;line-height:1.5;color:#3a3631}
-.quote p b{font-weight:650;color:#1b1b1b}
-.quote cite{font-style:normal;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#6f6a62;font-weight:600}
 
 /* ── кнопка внизу главного ── */
 .cta{display:block;width:100%;margin:26px 0 0;padding:15px 16px;border-radius:14px;border:1px solid #1b1b1b;background:#1b1b1b;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center;line-height:1.3}
@@ -118,20 +99,40 @@ h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#6f6a62;ma
 .secsplit{height:0;border-top:1px solid #ded7c9;margin:30px 0 0}
 .tlh{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:22px 0 14px}
 .tlcard{background:#fff;border:1px solid #e9e3d9;border-radius:20px;padding:12px 14px;list-style:none;margin:12px 0 0}
-.tlrow{display:grid;grid-template-columns: minmax(74px,30%) 24px minmax(0,1fr);align-items:center;gap:5px;min-height:42px;font-size:13px;line-height:1.35;color:#5f5a53;overflow-wrap:anywhere}
-.tlrow time{padding:7px 0;text-align:right;font-variant-numeric:tabular-nums}
-.tlrow span{padding:7px 0}
+.tlrow{display:grid;grid-template-columns: minmax(85px,30%) 24px minmax(0,1fr);align-items:center;gap:5px;min-height:42px;font-size:13px;line-height:1.35;color:#5f5a53;overflow-wrap:anywhere}
+.tlrow>span{padding:7px 0;text-align:right;font-variant-numeric:tabular-nums}
+.tlrow>div{padding:7px 0}
 .tlrow i{align-self:stretch;display:grid;place-items:center;background:linear-gradient(#e8e2d8,#e8e2d8) center/4px 100% no-repeat}
 .tlrow:first-child i{background-position:center bottom;background-size:4px 50%}
-.tlrow:last-child i,.tlrow:has(+.untimed) i{background-position:center top;background-size:4px 50%}
+.tlrow:last-child i{background-position:center top;background-size:4px 50%}
 .tlrow i::before{content:"";width:12px;height:2px;background:#cfc8bc}
 .tlpart{font-size:14px;color:#1b1b1b;font-weight:650}
-.tlpart i::before,.untimed i{width:12px;height:12px;border-radius:50%;background:var(--color);box-shadow:0 0 0 2px #fff}
-.untimed{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 0 4px;border-top:1px solid #e9e3d9}
-.untimed i{flex:none}
+.tlpart i::before{width:12px;height:12px;border-radius:50%;background:var(--color);box-shadow:0 0 0 2px #fff}
 .tlnote{font-size:13px;color:#6f6a62;line-height:1.5;margin:14px 0 0}
 .tlnote b{color:#5f5a53;font-weight:650}
 .close{font-size:17px;line-height:1.45;margin:26px 0 0;color:#1b1b1b}
+
+/* Шкала и связанные темы */
+a{color:#235e85;text-underline-offset:3px}
+.tlrow small,.tlrow a{display:block;font-weight:500;font-size:12px}
+.tlrow small{color:#5f5a53;margin-bottom:3px}
+.tlrow a{margin-top:5px}
+.unknown{margin:12px 0;font-size:14px}
+.topics{display:grid;gap:10px}
+.topic{flex-direction:row;text-align:left;line-height:1.3;font-weight:600}
+.topic .art{width:56px;height:56px;flex:none}
+.topic small{display:block;font-weight:400;color:#5f5a53;margin-bottom:3px}
+.topic:after{content:'›';font-size:22px;color:#6f6a62;margin-left:auto}
+.sources{margin:22px 0}
+.sources a,.place{display:block;padding:12px 0;border-bottom:1px solid #e4ddd1;overflow-wrap:anywhere;font-size:15px}
+.place{font-weight:600}
+article p:last-child{margin:0}
+.cell .pc{font-size:12px}
+.tlpart>span{font-size:13px}
+.tlnote{font-size:14px}
+.verdict{margin-bottom:16px}
+.steps{margin-bottom:12px}
+.topics .topic{overflow-wrap:anywhere}
 
 /* Главная */
 :root{color-scheme:light;--inset:max(env(safe-area-inset-top),calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)))}
@@ -346,154 +347,166 @@ const N = x => ({ t:'need', l:'нужно',         x:x });
 const R = x => ({ t:'rec',  l:'рекомендуется',  x:x });
 const O = x => ({ t:'may',  l:'можно',         x:x });
 
+// Карточки и темы связаны одним ID. Источники из ITERATION_2_CONTENT.md.
 const ITEMS = [
   {
-    id:'cup', title:'Кофейный стаканчик',
-    art:'s-cup', cats:['plastic','mixed'],
-    verdict:'Крышка — во вторсырьё. Стаканчик — в смешанные отходы.',
-    under:'Стаканчик — бумага, склеенная с тонкой плёнкой.',
-    steps:[
-      N('Ополоснуть → вылить остаток'),
-      N('Снять крышку — она из другого материала')
-    ],
+    id:'cup', title:'Кофейный стаканчик', art:'s-cup', cats:['plastic','mixed'],
+    verdict:'Стаканчик — в серый бак. Крышка из PP (05) — в синий.',
+    steps:[N('Вылей остаток напитка и сними крышку.'), N('Грязную крышку сполосни и высуши. Сам стаканчик для серого бака мыть не нужно.')],
     parts:[
-      { name:'Крышка',    cat:'plastic', years:100, art:'part-lid' },
-      { name:'Стаканчик', cat:'mixed',   years:30,  art:'part-cupbody' }
+      {name:'Крышка (PP 05)', cat:'plastic', sub:'Пластик · вторсырьё', art:'part-lid'},
+      {name:'Стаканчик', cat:'mixed', art:'part-cupbody'}
     ],
-    one:'А проще всего — налить в свою кружку.'
+    one:'А проще всего — налить кофе в свою кружку.',
+    marks:['cup','cap'], unknown:'Для кофейной крышки точный срок неизвестен. Бумага и полимерный слой стаканчика разрушаются по-разному.',
+    topic:'Почему стаканчик не сдают с бумагой?',
+    text:[
+      'Бумагу обычно защищает слой полимера. Такой стаканчик не подходит для синего бака. С 2026 года его можно отдельно сдать в городские экоцентры «Экотехпром». Для этого ополосни стаканчик, высуши и проверь условия конкретного центра.',
+      'Крышки бывают разными. Полипропилен (PP 05) принимают как вторсырьё. Для других крышек, например PS 06, проверь маркировку и правила приёма. Если приём обычной упаковки не подтверждён, выбери серый бак.',
+      '«Экотехпром» сообщал о приёме прозрачных пластиковых крышек от напитков с собой в своём экоцентре. У других пунктов и специальных колоколов могут быть свои правила.'
+    ],
+    sources:'M1 M3 M4 M6 M7 M9 S1 S2 S3 E2'
   },
   {
-    id:'wrap', title:'Бумажная обёртка от еды',
-    art:'s-wrap', cats:['paper','mixed'],
-    duo:[
-      { cap:'Чистая и сухая',    cat:'paper', bin:'Бумага' },
-      { cap:'Жирная или мокрая', cat:'mixed', bin:'Смешанные отходы' }
+    id:'wrap', title:'Бумажная обёртка от еды', art:'s-wrap', cats:['paper','mixed'],
+    verdict:'Чистая сухая обычная бумага — в синий бак. Жирная, мокрая или с покрытием — в серый.',
+    duo:[{cap:'Чистая и сухая',cat:'paper',bin:'Синий бак'}, {cap:'Жирная или мокрая',cat:'mixed',bin:'Серый бак'}],
+    steps:[N('Убери остатки пищи. Бумагу не мой.'), R('Если получится, отдели чистую часть обычной бумаги.')],
+    marks:['news'], unknown:'У пищевой обёртки срок может быть другим, особенно если есть покрытие.',
+    topic:'Как отличить обычную бумагу от обработанной?',
+    text:[
+      'Ламинированная и вощёная бумага, пергамент и бумага с некоторыми пропитками не подходят для обычной макулатуры.',
+      'Плёнка в месте надрыва указывает на ламинацию. Даже если плёнки не видно, у бумаги может быть пропитка. Жир и влага снижают качество сырья.'
     ],
-    verdict:'Чистая, сухая и без плёнки — во вторсырьё. Жирная, мокрая или ламинированная — в смешанные отходы.',
-    stepsTitle:'Если обёртка чистая',
-    steps:[
-      N('Проверить надрыв: виден слой плёнки — значит, ламинированная'),
-      O('Смять')
-    ],
-    parts:[ { name:'Бумага', cat:'paper', years:0.25 } ],
-    one:'А проще всего — пообедать с тарелкой за столом, а не на ходу.',
-    note:'Остатки еды загрязняют вторсырьё и могут сделать весь бак непригодным для переработки. Мокрая бумага — тоже.'
+    sources:'M3 M4 M5 S3 E1'
   },
   {
-    id:'pet', title:'ПЭТ-бутылка',
-    art:'s-pet', cats:['plastic','mixed'],
-    verdict:'Бутылка и крышка — во вторсырьё. Проверить наклейки.',
-    under:'Если плёнка повторяет форму бутылки — это термоусадочная плёнка, другой материал для смешанных отходов.',
-    steps:[
-      N('Ополоснуть → вылить остаток'),
-      N('Снять термоусадочную плёнку'),
-      R('Смять бутылку')
-    ],
-    after:'Крышку и обычные наклейки можно оставить.',
+    id:'pet', title:'ПЭТ-бутылка', art:'s-pet', cats:['plastic','mixed'],
+    verdict:'Бутылка и крышка — в синий бак. Термоусадочная плёнка — в серый.',
+    under:'Термоусадочная плёнка плотно облегает бутылку по форме. Обычную этикетку можно оставить.',
+    steps:[N('Вылей остатки. Если бутылка грязная, сполосни и высуши.'),N('Сними термоусадочную плёнку.'),R('Сомни бутылку. Крышку можно оставить.')],
     parts:[
-      { name:'Крышка',  cat:'plastic', years:100, art:'part-petcap' },
-      { name:'Плёнка',  cat:'mixed',   years:200, art:'part-petfilm' },
-      { name:'Бутылка', cat:'plastic', years:450, art:'part-petbody' }
+      {name:'Крышка',cat:'plastic',sub:'На резьбе',art:'part-petcap'},
+      {name:'Плёнка',cat:'mixed',sub:'ПВХ (03)',art:'part-petfilm'},
+      {name:'Бутылка',cat:'plastic',sub:'PET (01)',art:'part-petbody'}
     ],
-    one:'А проще всего — своя бутылка.'
+    one:'А проще всего — своя многоразовая бутылка.',
+    marks:['cap','pet'], unknown:'Плёнка из ПВХ — точный срок не установлен. Крышки из PP и HDPE могут разрушаться по-разному.',
+    topic:'Зачем снимать термоусадочную плёнку?',
+    text:[
+      'Облегающая плёнка мешает распознать материал бутылки. «Экотехпром» рекомендует снять оболочку из ПВХ (03) и отправить её в серый бак. Обычную этикетку можно убрать, если она легко снимается.',
+      'Пластики крышки и корпуса могут разделить при переработке. Крышки также можно собирать отдельно в специальных боксах по правилам оператора.',
+      'Приём других плёнок и мягких пакетов зависит от маркировки и точки. Некоторые чистые пакеты принимают отдельно. Если приём обычной упаковки не подтверждён, выбери серый бак. Маркировка сама по себе не гарантирует переработку.'
+    ],
+    sources:'M3 M6 M7 S1 S2 E1 E2'
   },
   {
-    id:'can', title:'Алюминиевая банка',
-    art:'s-can', cats:['metal'],
-    verdict:'Целиком во вторсырьё.',
-    steps:[
-      N('Ополоснуть → вылить остаток'),
-      R('Смять банку')
-    ],
-    parts:[ { name:'Банка', cat:'metal', years:200 } ],
-    note:'Алюминий плавится без потери качества: из старой банки делают новую.'
+    id:'can', title:'Алюминиевая банка', art:'s-can', cats:['metal'],
+    verdict:'Пустая банка целиком — в синий бак.',
+    steps:[N('Вылей остатки. При загрязнении сполосни и высуши.'),O('Сомни банку для удобства.')],
+    marks:['can'], topic:'Как из старой банки делают новую?',
+    text:['Алюминий можно многократно переплавлять и использовать для новых изделий, в том числе банок. Часть металла при обработке теряется. Результат зависит от сортировки, сплава и процесса плавки.',
+          'В природе металл подвергается коррозии. Это другой процесс, чем биоразложение органики.'],
+    sources:'M1 M3 M8 S4 S5 E1'
   },
   {
-    id:'glass', title:'Стеклянная бутылка',
-    art:'s-glass', cats:['glass','metal'],
-    verdict:'Бутылка — во вторсырьё. Крышка — по материалу.',
-    steps:[
-      N('Ополоснуть → вылить остаток'),
-      R('Отделить крышку и выбросить по материалу: пластик или металл'),
-      O('Бумажную этикетку можно оставить')
-    ],
-    parts:[
-      { name:'Крышка',  sub:'Вторсырьё', cat:'metal', years:100,  art:'part-gcap' },
-      { name:'Бутылка', cat:'glass',     years:null, art:'part-gbody' }
-    ],
-    warn:'Не разбивать специально — осколки опасны для тех, кто выносит мусор.',
-    note:'Стекло можно переплавлять сколько угодно раз — оно не теряет качества. В исключениях — керамика, фаянс, хрусталь и оконное стекло.'
+    id:'glass', title:'Стеклянная бутылка', art:'s-glass', cats:['glass','metal'],
+    verdict:'Бутылка — в синий бак. Крышку отдели и сдай по материалу.',
+    parts:[{name:'Крышка',sub:'Металл · вторсырьё',cat:'metal',art:'part-gcap'},
+           {name:'Бутылка',sub:'Стекло · вторсырьё',cat:'glass',art:'part-gbody'}],
+    steps:[N('Вылей остатки. При необходимости сполосни и высуши.'),N('Сними крышку.')],
+    warn:'Не разбивай бутылку специально.',
+    marks:[], unknown:'Стекло не биоразлагается, но может разрушаться и выветриваться. Для бутылки и крышки универсальные сроки неизвестны.',
+    topic:'Какое стекло подходит для переработки?',
+    text:['Тарное стекло можно многократно переплавлять. Бумажную этикетку на бутылке можно оставить. Металлическую крышку сдай как металл, пластиковую — если этот тип пластика принимают. С другими пробками следуй правилам для их материала.',
+          'Керамика, фаянс, фарфор, хрусталь, зеркала, оконное и жаропрочное стекло не относятся к обычной стеклотаре. В зелёных колоколах тарное стекло собирают отдельно по своим правилам.',
+          'Изменение поверхности стекла под действием среды не означает, что оно биоразлагается.'],
+    sources:'M1 M3 M6 S1 S2 S5 S6'
   },
   {
-    id:'tetra', title:'Пакет от сока или молока',
-    art:'s-tetra', cats:['tetra'],
-    verdict:'Во вторсырьё — тетрапак, не бумага.',
-    steps:[
-      N('Ополоснуть → вылить остаток')
-    ],
-    parts:[ { name:'Упаковка', cat:'tetra', years:30 } ],
-    note:'Тетрапак — картон, ламинированный полиэтиленом. У некоторых упаковок внутри есть ещё и фольга.'
+    id:'tetra', title:'Пакет от сока или молока', art:'s-tetra', cats:['tetra'],
+    verdict:'Упаковка типа Tetra Pak — в синий бак.',
+    steps:[N('Опорожни упаковку. При загрязнении сполосни и высуши.'),R('Сложи или сплющи пакет.')],
+    marks:['box'], unknown:'Единого срока для всех слоёв нет. Оценка для картона не относится ко всему пакету Tetra Pak.',
+    topic:'Из чего состоит Tetra Pak?',
+    text:['В такой упаковке сочетаются картон, полимер и иногда алюминиевый барьер. Это не обычная макулатура.',
+          'Чтобы выделить материалы, нужна специальная технология. Эффективность переработки различается. Условия приёма крышки и трубочки зависят от конкретного пункта.'],
+    sources:'M1 M3 M7 M8 S1 S3 S5 T1 E1'
   },
   {
-    id:'bag', title:'Бумажный пакет',
-    art:'s-paperbag', cats:['paper','mixed'],
-    duo:[
-      { cap:'Чистый и сухой',    cat:'paper', bin:'Бумага' },
-      { cap:'Жирный или мокрый', cat:'mixed', bin:'Смешанные отходы' }
-    ],
-    verdict:'Чистый, сухой и без плёнки — во вторсырьё. Жирный, мокрый или ламинированный — в смешанные отходы.',
-    stepsTitle:'Если пакет чистый',
-    steps:[
-      N('Снять ручки и пластиковое окошко, если они есть'),
-      N('Проверить, нет ли ламинации: порвать угол'),
-      O('Сложить по сгибам')
-    ],
-    parts:[ { name:'Бумага', cat:'paper', years:0.25 } ],
-    one:'А проще всего — своя сумка.',
-    note:'Ламинированный пакет блестит и не рвётся как бумага. Значит, внутри плёнка — и это уже не макулатура.'
+    id:'bag', title:'Бумажный пакет', art:'s-paperbag', cats:['paper','mixed'],
+    verdict:'Чистый и сухой обычный бумажный пакет — в синий бак. Грязный, мокрый или с покрытием — в серый.',
+    duo:[{cap:'Чистый и сухой',cat:'paper',bin:'Синий бак'}, {cap:'Грязный или мокрый',cat:'mixed',bin:'Серый бак'}],
+    steps:[N('Убери содержимое.'),N('Сними небумажные ручки и пластиковое окошко, если есть.'),R('Сложи пакет.')],
+    one:'Используй пакет повторно или бери свою сумку.',
+    marks:['news','box'], unknown:'Для самого пакета срок зависит от бумаги, покрытия и условий.',
+    topic:'Что проверить у бумажного пакета?',
+    text:['Пакеты бывают ламинированными, вощёными или с пропиткой. Блеск и прочность сами по себе не доказывают ламинацию.',
+          'Плёнка в надрыве указывает на покрытие. Если плёнки нет, другая обработка всё равно возможна. Бумажные ручки можно оставить.'],
+    sources:'M3 M4 M5 S1 S2 S3 E1'
   },
   {
-    id:'food', title:'Остатки еды',
-    art:'s-food', cats:['mixed'],
-    verdict:'Смешанные отходы.',
-    under:'Подготовка не нужна.',
-    steps:[],
-    parts:[ { name:'Органика', cat:'mixed', years:0.25 } ],
-    note:'Остатки еды загрязняют вторсырьё и могут сделать его непригодным для переработки.'
+    id:'food', title:'Остатки еды', art:'s-food', cats:['mixed'],
+    verdict:'В обычной московской двухконтейнерной системе — в серый бак.',
+    steps:[N('Отдели остатки еды от упаковки.')],
+    one:'Планируй покупки и порции, чтобы меньше еды становилось отходами.',
+    marks:['apple'], unknown:'У разных продуктов сроки различаются.',
+    topic:'Что происходит с пищевыми отходами?',
+    text:['Остатки пищи загрязняют сухое вторсырьё. В подходящей среде органика биоразлагается. Без кислорода, например на полигоне, при разложении образуется метан. Поэтому даже биоразлагаемые отходы могут вредить окружающей среде.',
+          'Если у тебя есть доступ к компостированию или отдельному приёму органики, следуй правилам этой системы.'],
+    sources:'M1 M3 S7 E1'
   },
   {
-    id:'receipt', title:'Кассовый чек',
-    art:'s-receipt', cats:['mixed'],
-    verdict:'Смешанные отходы.',
-    under:'Подготовка не нужна.',
-    steps:[],
-    parts:[ { name:'Бумага с покрытием', cat:'mixed', years:0.5 } ],
-    note:'Чек — это бумага с покрытием. В варке макулатуры он даёт брак всей партии.'
+    id:'receipt', title:'Кассовый чек', art:'s-receipt', cats:['mixed'],
+    verdict:'Обычный термочек — в серый бак.', under:'Подготовка не нужна.',
+    one:'При возможности выбирай электронный чек.',
+    marks:['news'], unknown:'Термочек — точный срок не установлен. У термобумаги есть специальное покрытие.',
+    topic:'Почему термочек не подходит для макулатуры?',
+    text:['У термобумаги есть специальное покрытие. Его компоненты могут загрязнять сырьё при переработке бумаги. Состав покрытия у разных чеков различается.',
+          'Даже когда бумажная основа разрушилась, компоненты покрытия могут сохраниться.'],
+    sources:'M4 M5 S3 S8 E1'
   },
   {
-    id:'battery', title:'Батарейка',
-    art:'s-battery', cats:['hazard'],
-    verdict:'Не в бак. Только отдельная точка приёма.',
-    under:'Храни отдельно и отнеси в пункт приёма батареек.',
-    steps:[
-      N('Найти пункт приёма батареек'),
-      N('Не разбирать и не прокалывать'),
-      O('Заклеить клеммы скотчем')
-    ],
-    parts:[],
-    noTime:'Тяжёлые металлы не исчезают — они вымываются. Поэтому у батарейки нет «срока разложения», есть только правильная точка приёма.',
-    note:'Заклеенные клеммы — это не формальность: так батарейка не замкнётся в общем контейнере.'
+    id:'battery', title:'Батарейка', art:'s-battery', cats:['hazard'],
+    verdict:'Только отдельный сбор. Не в синий и не в серый бак.',
+    stepsTitle:'Безопасное хранение',
+    steps:[N('Храни отдельно, вне доступа детей.'),N('Не разбирай, не прокалывай и не повреждай батарейку.')],
+    warn:'Если батарея повреждена, протекает или вздулась, сначала согласуй сдачу со специализированным пунктом. Не клади её в обычный бокс.',
+    noTime:'Срок здесь не определяет безопасность. Батарейки требуют отдельной сдачи.',
+    topic:'Как безопасно сдать батарейки?',
+    text:['У батареек разный химический состав. Повреждение может вызвать утечку, короткое замыкание, а у некоторых типов — пожар.',
+          'У литиевых батареек и аккумуляторов изолируй контакты непроводящей лентой или используй индивидуальную упаковку по инструкции производителя или приёмщика. Оставь маркировку открытой.',
+          'Повреждённые, протекающие или вздувшиеся батареи не клади в обычный бокс без согласования с пунктом. На карте ФЭО выбери Москву и убедись, что пункт принимает именно твой тип батареек.'],
+    sources:'M3 M7 S9 F1'
   }
 ];
 
-const RARE = [
-  {
-    title:'Пластиковый пакет', art:'s-plastic',
-    x:'Мягкую плёнку принимают далеко не везде. Если на баке нет слова «пакеты» или «плёнка» — это смешанные отходы, как бы ни выглядел пакет. Чистый и сухой — ещё не значит «примут».'
-  }
-];
+const SOURCES = {
+  M1: [["Экотехпром · Раздельное накопление отходов", "https://eco-pro.ru/about/services/rno/"]],
+  M2: [["Экотехпром · Зона обслуживания, включая ТиНАО", "https://eco-pro.ru/contacts/"]],
+  M3: [["Экотехпром · Как правильно сдавать вторсырьё", "https://eco-pro.ru/press/blog/kak-pravilno-sdavat-vtorsyre-sovety-regionalnogo-operatora/"]],
+  M4: [["Экотехпром · Гид по сортировке макулатуры", "https://eco-pro.ru/press/blog/gid-po-sortirovke-makulatury-kakuyu-bumagu-tochno-primut-na-pererabotku/"]],
+  M5: [["Экотехпром · Как правильно обращаться с бумагой", "https://eco-pro.ru/press/blog/kak-pravilno-obrashchatsya-s-bumagoy-sovety-regionalnogo-operatora/"]],
+  M6: [["Экотехпром · Специальные колокола для пластика и стекла", "https://eco-pro.ru/about/services/bells/"]],
+  M7: [["Экотехпром · Экоцентры Москвы", "https://eco-pro.ru/regional-operator/ecocenter/"], ["Экотехпром · Первый год работы экоцентра", "https://eco-pro.ru/press/blog/pervyy-gorodskoy-ekocentr-ao-ekotehprom-god-raboty-v-cifrah-i-faktah/"]],
+  M8: [["Правительство Москвы · Таблички для дворовых баков (PDF)", "https://www.mos.ru/upload/documents/files/1408/Image_337.pdf#page=16"], ["ЭкоЛайн · Раздельный сбор", "https://ec-line.ru/rso/"]],
+  M9: [["Сборка · Изменения в приёме PS 06", "https://ecosborka.ru/news/izmeneniya-v-priyeme-vtorsyrya-otvechaem-na-vashi-voprosy/"]],
+  F1: [["ФЭО · О карте пунктов приёма", "https://rosfeo.ru/press-czentr/novosti-fgup-feo/2024/fevral/interaktivnaya-karta-punktov-priema-opasnyix-otxodov-stala-dostupna-dlya-grazhdan-rossii.html"], ["ФЭО · Интерактивная карта", "https://gisopvk.ru/"]],
+  S1: [["Chamas и др. · Скорость разрушения пластика в окружающей среде", "https://doi.org/10.1021/acssuschemeng.9b06635"]],
+  S2: [["NOAA · Разрушение мусора в море", "https://oceanservice.noaa.gov/facts/degrade.html"], ["NOAA · Сколько времени нужно для исчезновения мусора", "https://blog.marinedebris.noaa.gov/comment/2652"]],
+  S3: [["Wang и др. · Разложение бумажных изделий на модельных полигонах", "https://doi.org/10.1016/j.scitotenv.2015.05.132"]],
+  S4: [["Nishiyama · Переработка алюминиевых банок", "https://doi.org/10.3323/jcorr1991.51.285"]],
+  S5: [["Graedel · Атмосферная коррозия алюминия", "https://doi.org/10.1149/1.2096869"]],
+  S6: [["Strugaj и др. · Выветривание листового стекла", "https://doi.org/10.1016/j.jnoncrysol.2021.121083"]],
+  S7: [["EPA · Компостирование", "https://www.epa.gov/sustainable-management-food/composting"], ["EPA · Исследования пищевых отходов", "https://www.epa.gov/land-research/food-waste-research"]],
+  S8: [["Pivnenko и др. · Бисфенолы в бумажных отходах", "https://doi.org/10.1016/j.wasman.2015.07.017"], ["Miller и др. · Состав термобумаги", "https://doi.org/10.1016/j.envpol.2023.122232"]],
+  S9: [["EPA · Безопасность бытовых батареек", "https://www.epa.gov/recycle/used-household-batteries"], ["EPA · Безопасность литийионных аккумуляторов", "https://www.epa.gov/recycle/used-lithium-ion-batteries"]],
+  T1: [["Tetra Pak · Материалы упаковки", "https://www.tetrapak.com/en-gb/solutions/packaging/packaging-material"]],
+  E1: [["NOAA · Морской мусор, учебная таблица 1 (PDF, с. 3)", "https://repository.library.noaa.gov/view/noaa/41264/noaa_41264_DS1.pdf#page=3"]],
+  E2: [["ISAP · Микропластик в реках, учебная презентация (PDF, с. 8)", "https://isap.iges.or.jp/2021/pdf/TT11_2_BAO-%20Riverine%20Microplastic%20Pollution-%20From%20Sources%20to%20Rivers-29th%20Nov.%202021.pdf#page=8"]],
+};
 
-/* «Выглядит не так, как перерабатывается» */
+/* «Внешний вид не определяет, куда сдавать» */
 const NOTS = [
   { n:'Бумажный стаканчик', a:'s-cup' },
   { n:'Чек',                a:'s-receipt' },
@@ -520,57 +533,88 @@ function artSVG(symbol, greasy, cls) {
   return '<svg class="' + (cls || 'art') + '" viewBox="0 0 120 120" aria-hidden="true">' + inner + '</svg>';
 }
 
-function plural(n, one, few, many) {
-  const n100 = Math.abs(n) % 100, n10 = n100 % 10;
-  if (n100 > 10 && n100 < 20) return many;
-  if (n10 === 1) return one;
-  if (n10 >= 2 && n10 <= 4) return few;
-  return many;
-}
-
-function yearsLabel(y) {
-  if (y === null || y === undefined) return 'не разлагается';
-  if (y < 1) {
-    const m = Math.round(y * 12);
-    return m + ' ' + plural(m, 'месяц', 'месяца', 'месяцев');
-  }
-  const v = Math.round(y);
-  return v + ' ' + plural(v, 'год', 'года', 'лет');
-}
-
-/* ───────────── шкала ───────────── */
-
-const TICKS = [
-  { y:0,    a:'0' },
-  { y:1,    a:'1 год' },
-  { y:20,   a:'20 лет',   b:'ипотека' },
-  { y:80,   a:'80 лет',   b:'жизнь человека' },
-  { y:400,  a:'400 лет',  b:'гренландская акула' },
-  { y:1000, a:'1000 лет', b:'баобаб' }
+// Порядок задаёт только расположение строк. Диапазон не сводим к одной точке.
+const AXIS = [
+  ['0', ''], ['1 год', ''], ['20 лет', 'Пример срока ипотеки'],
+  ['80 лет', 'Условная человеческая жизнь'], ['100 лет', ''],
+  ['200 лет', ''], ['450 лет', ''], ['500 лет', '']
 ];
 
-function timelineHTML(it) {
-  // Отдельная строка для каждой части, даже если сроки совпадают.
-  const rows = TICKS.map(t => ({years:t.y, label:t.a, name:t.b || ''}));
-  const untimed = [];
-  for (const part of it.parts) {
-    const color = cat(part.cat).color;
-    if (Number.isFinite(part.years)) {
-      rows.push({...part, color, label:yearsLabel(part.years)});
-    } else {
-      untimed.push(`<li class="untimed tlpart" style="--color:${color}"><i></i>${esc(part.name)} — ${yearsLabel(part.years)}</li>`);
-    }
-  }
-  rows.sort((a,b) => a.years - b.years);
-  const marks = rows.map(row => {
-    const attrs = row.color ? ' class="tlrow tlpart" style="--color:' + row.color + '"' : ' class="tlrow"';
-    return `<li${attrs}><time datetime="P${row.years * 12}M">${esc(row.label)}</time><i></i><span>${esc(row.name)}</span></li>`;
-  });
-  return '<p class="tlnote"><b>Шкала нелинейная.</b> Оценки предварительные и требуют проверки по источникам.</p>'
-    + '<ul class="tlcard">' + marks.join('') + untimed.join('') + '</ul>';
+// Каждая оценка располагается перед указанным делением.
+const MARKS = {
+  news: {before:'1 год', value:'≈6 недель', name:'Обычная газета', compare:true, cat:'paper', ref:'E1'},
+  box: {before:'1 год', value:'≈2 месяца', name:'Картонная коробка', compare:true, cat:'paper', ref:'E1'},
+  apple: {before:'1 год', value:'≈2 месяца', name:'Пример — яблочный огрызок', cat:'mixed', ref:'E1'},
+  cup: {before:'80 лет', value:'≈30 лет', name:'Стаканчик с собой. Точный состав не указан', cat:'mixed', ref:'E2'},
+  cap: {before:'200 лет', value:'100–500 лет', name:'Бутылочная крышка из PP', compare:true, cat:'plastic', ref:'E2'},
+  can: {before:'200 лет', value:'≈200 лет', name:'Алюминиевая банка. Коррозия металла', cat:'metal', ref:'E1'},
+  pet: {before:'450 лет', value:'≈450 лет', name:'Пластиковая бутылка от напитка. Возможно дробление на частицы', cat:'plastic', ref:'E1'}
+};
+
+function external(url, label, cls='') {
+  return `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 }
 
-/* ───────────── каталог ───────────── */
+function timelineHTML(it) {
+  const marks = it.marks.map(key => MARKS[key]);
+  let h = '<p class="tlnote"><b>Условная нелинейная шкала.</b> Равные отрезки обозначают разные промежутки времени.</p>';
+  if (it.unknown) h += '<p class="unknown">' + esc(it.unknown) + '</p>';
+  h += '<ul class="tlcard">';
+  for (const [tick, analogy] of AXIS) {
+    const group = marks.filter(m => m.before === tick);
+    for (const m of group) {
+      const context = m.ref === 'E1' ? 'Морская оценка' : 'Учебный ориентир';
+      h += `<li class="tlrow tlpart" style="--color:${cat(m.cat).color}">
+        <span>${m.value}</span><i></i><div>${m.compare ? '<small>Для сравнения</small>' : ''}
+        ${m.name}${external(SOURCES[m.ref][0][1], context + ' · ' + m.ref)}</div></li>`;
+    }
+    if (!group.some(m => m.value === '≈' + tick)) {
+      h += `<li class="tlrow"><span>${tick}</span><i></i><div>${analogy}</div></li>`;
+    }
+  }
+  return h + '</ul><p class="tlnote">Сроки ориентировочные, зависят от материала и условий. Примеры — из просветительских материалов, не прогноз для Москвы. Пластик может распадаться на мелкие частицы, но не обязательно исчезает.</p>';
+}
+
+function screenLearn() {
+  app.innerHTML = `<h1>Узнать больше</h1>
+    <p class="sub">Выбери предмет, чтобы разобраться в свойствах материалов и правилах приёма в Москве.</p>
+    <div class="topics">${ITEMS.map(it => `<button class="item topic" data-topic="${it.id}">
+      ${artSVG(it.art)}<span><small>${it.title}</small>${it.topic}</span>
+    </button>`).join('')}</div>`;
+}
+
+function screenTopic(it) {
+  const ids = it.sources.split(' ');
+  const groups = [
+    ['Правила и пункты приёма', /^[MF]/],
+    ['Свойства материалов и безопасность', /^[ST]/],
+    ['Ориентиры времени', /^E/]
+  ];
+  let h = `<h1>${it.topic}</h1><p class="sub">${it.title} · Москва, включая ТиНАО</p>
+    <article class="stage">${it.text.map(p => '<p>' + esc(p) + '</p>').join('')}`;
+  if (it.id === 'cup' || it.id === 'battery') h += external(SOURCES.M7[0][1], 'Экоцентры Москвы', 'place');
+  if (it.id === 'battery') h += external(SOURCES.F1[1][1], 'Карта пунктов приёма ФЭО', 'place');
+  h += '</article>';
+  if (it.marks?.length) {
+    h += '<h2>Как читать шкалу</h2>';
+    if (ids.includes('E1')) h += '<p>Оценки E1 относятся к морской среде. На суше влага, температура и доступ кислорода могут отличаться. Время разрушения не означает полного исчезновения материала.</p>';
+    if (ids.includes('E2')) h += '<p>В презентации E2 приведены учебные примеры. Диапазон для бутылочной крышки из PP нельзя переносить на все крышки. Это не результаты измерений в Москве.</p>';
+    if (it.unknown) h += '<p>' + esc(it.unknown) + '</p>';
+  }
+  h += '<h2>Источники</h2><p class="sub">Дата проверки — 29.12.2026</p>';
+  for (const [heading, pattern] of groups) {
+    const links = ids.filter(id => pattern.test(id)).flatMap(id =>
+      SOURCES[id].map(([label,url]) => external(url, id + ' · ' + label)));
+    if (links.length) h += `<section class="sources"><h3>${heading}</h3>${links.join('')}</section>`;
+  }
+  h += '<button class="cta" id="practice">К карточке предмета</button>';
+  app.innerHTML = h;
+  document.getElementById('practice').onclick = () => {
+    const route = 'item/' + it.id;
+    if (history.state?.from === route) history.back();
+    else go(route);
+  };
+}
 
 function categoriesHTML(ids) {
   return '<div class="catstrip">' + ids.map(id => {
@@ -584,18 +628,18 @@ function legendHTML() {
     const c = cat(id);
     return `<p><i style="background:${c.color}"></i><b>${esc(c.name)}</b> — ${description}</p>`;
   }
-  return '<div class="legend"><b>Вторсырьё</b>' + categoriesHTML(REC)
-    + line('mixed','загрязнённые, смешанные и органические отходы')
-    + line('hazard','батарейки, лампы, техника, лекарства, шины')
+  return '<div class="legend"><b>Вторсырьё — синий бак</b>' + categoriesHTML(REC)
+    + line('mixed','серый бак')
+    + line('hazard','батарейки сдавай в специализированный пункт (отдельный сбор)')
     + '</div>';
 }
 
 function screenPicker() {
   let h = '<h1>Куда выбрасывать</h1>';
-  h += '<p class="sub">Выбери предмет — покажем, куда его бросать и почему.</p>';
+  h += '<p class="sub">Начни с простого. В синий бак сдавай чистое сухое вторсырьё. Удали остатки из тары, при загрязнении сполосни и дай высохнуть. Бумагу и отходы для серого бака не мой.</p>';
 
   h += legendHTML();
-  h += '<h2>Повседневные предметы</h2>';
+  h += '<h2>10 повседневных предметов</h2>';
   h += '<div class="grid">';
   ITEMS.forEach(it => {
     const bars = it.cats.map(c => '<i style="background:' + cat(c).color + '"></i>').join('');
@@ -607,23 +651,14 @@ function screenPicker() {
   });
   h += '</div>';
 
-  h += '<details class="rare">'
-    + '<summary>Редко принимают <span class="cnt">' + RARE.length + ' предмет</span><span class="ar">›</span></summary>'
-    + RARE.map(r => '<div class="ri">' + artSVG(r.art, false)
-        + '<div><b>' + esc(r.title) + '</b><p>' + esc(r.x) + '</p></div></div>').join('')
-    + '<div class="tail">Это те случаи, где ответ зависит от места. Если на баке не написано обратное — смешанные отходы.</div>'
-    + '</details>';
+  h += '<p class="midnote"><b>Принимается ≠ переработано.</b> Остатки пищи и влага снижают качество сухого вторсырья. После сбора материалы сортируют, а отобранное сырьё направляют на переработку.</p>';
+  h += '<button class="back" data-topic="pet">Узнать больше о сложных материалах</button>';
+  h += '<p class="note">Москва, включая ТиНАО · Экотехпром · 29.12.2026</p>';
+  h += external(SOURCES.M1[0][1], 'Правила сбора') + ' · ' + external(SOURCES.M2[0][1], 'Зона обслуживания');
 
-  h += '<p class="midnote"><b>Принимается ≠ переработано.</b> Бак — только начало маршрута. И вторсырьё, и смешанные отходы дальше проходят сортировку, а на переработку уходит отобранное сырьё.</p>';
+  h += '<button class="cta" id="more">Узнать больше</button>';
 
-  h += '<blockquote class="quote">'
-    + '<p><b>Только представьте.</b> В кузове мусоровоза отходы сжимают, чтобы не возить пустой воздух. Коэффициент сжатия — 1 к 6. Получается, небольшое количество смешанных отходов, отправленное в синий бак, испортит не только соседнюю пластиковую бутылку, но и остальное вторсырьё.</p>'
-    + '<cite>Экотехпром</cite>'
-    + '</blockquote>';
-
-  h += '<button class="cta" id="more">Как узнать больше о мусоре и переработке?</button>';
-
-  h += '<h2>Выглядит не так, как перерабатывается</h2>';
+  h += '<h2>Внешний вид не определяет, куда сдавать</h2>';
   h += '<div class="minis">' + NOTS.map(o =>
       '<div class="mini">' + artSVG(o.a, false, '') + '<span>' + esc(o.n) + '</span></div>'
     ).join('') + '</div>';
@@ -643,6 +678,7 @@ function screenItem(id) {
   let h = categoriesHTML(it.cats);
   h += '<h1>' + esc(it.title) + '</h1>';
 
+  h += '<p class="verdict">' + esc(it.verdict) + '</p>';
   h += '<div class="stage">';
 
   if (it.duo) {
@@ -655,7 +691,7 @@ function screenItem(id) {
         + '</div>';
     });
     h += '</div>';
-  } else if (it.parts.length > 1) {
+  } else if (it.parts?.length > 1) {
     h += '<div class="whole">' + artSVG(it.art, false) + '</div>';
     h += '<div class="split divided">';
     it.parts.forEach(p => {
@@ -671,12 +707,10 @@ function screenItem(id) {
   }
 
   h += '</div>';
-
-  h += '<p class="verdict">' + esc(it.verdict) + '</p>';
   if (it.under) h += '<p class="under">' + esc(it.under) + '</p>';
 
   if (it.steps && it.steps.length) {
-    h += '<h3>' + esc(it.stepsTitle || 'Перед тем, как бросить') + '</h3>';
+    h += '<h3>' + esc(it.stepsTitle || 'Как подготовить') + '</h3>';
     h += '<ol class="steps">' + it.steps.map(s =>
       '<li><span class="tx">' + esc(s.x) + '</span>'
       + '<em class="tg ' + s.t + '">' + s.l + '</em></li>'
@@ -688,26 +722,20 @@ function screenItem(id) {
 
   if (it.one) h += '<div class="easy"><p>' + esc(it.one) + '</p></div>';
 
-  if (it.note) h += '<p class="note">' + esc(it.note) + '</p>';
-
   if (it.noTime) {
-    h += '<div class="note" style="border-top:1px solid #efeae1;padding-top:14px;margin-top:22px">' + esc(it.noTime) + '</div>';
+    h += '<p class="note">' + esc(it.noTime) + '</p>';
+    h += external(SOURCES.M7[0][1], 'Где сдать батарейки', 'place');
   } else {
-    h += '<div class="secsplit"></div>';
-    h += '<h2 class="tlh">Сколько пролежит в природе</h2>';
+    h += '<div class="secsplit"></div><h2 class="tlh">Сколько может сохраняться в природе</h2>';
     h += timelineHTML(it);
-    if (it.duo) {
-      h += '<p class="tlnote">Пятно жира не меняет срок. Оно меняет только то, что такую бумагу нельзя переработать.</p>';
-    }
-    h += '<p class="close">Теперь ты знаешь больше. Помоги вещам попасть на верный маршрут.</p>';
-    h += '<p class="tlnote" style="margin-top:20px">Срок — сколько предмет «пролежит» в природе, на основе оценки по открытым источникам. Точное время зависит от условий.</p>';
   }
-
+  h += `<button class="cta" data-topic="${it.id}">Узнать больше</button>
+    <p class="note">Подробнее о материале и правилах приёма · Дата проверки источников — 29.12.2026</p>`;
   app.innerHTML = h;
 }
 
 const sections = {
-  learn: ['Узнать больше', 'Материалы, маркировка и переработка', 'Полезные материалы на сайте Экотехпром и Экоцентр «Сборка».'],
+  learn: ['Узнать больше', 'Материалы, маркировка и переработка'],
   places: ['Где сдать', 'Контейнеры и пункты приёма в Москве', 'Здесь появятся сведения о московских контейнерах и специальных пунктах приёма.'],
   quiz: ['Проверить себя', 'Тренажёр по сортировке', 'Здесь можно будет потренироваться на бытовых примерах и разобрать ответы.'],
   progress: ['Мой прогресс', '', 'Здесь появятся достижения, освоенные предметы и задания для работы над ошибками.']
@@ -762,7 +790,7 @@ function routeName() {
 }
 
 function go(route) {
-  history.replaceState({...history.state, y:scrollY, rare:!!app.querySelector('.rare[open]')}, '');
+  history.replaceState({...history.state, y:scrollY}, '');
   history.pushState({from:routeName()}, '', '#/' + route);
   draw();
 }
@@ -770,19 +798,27 @@ function go(route) {
 function draw() {
   const route = routeName();
   const item = ITEMS.find(it => route === 'item/' + it.id);
+  const topic = ITEMS.find(it => route === 'learn/' + it.id);
   header.hidden = route === 'home';
   backEl.hidden = header.hidden;
   if (route === 'home') screenHome();
   else if (route === 'catalog') {
     screenPicker();
-    app.querySelector('.rare').open = !!history.state?.rare;
+  } else if (route === 'learn') {
+    screenLearn();
+  } else if (topic) {
+    screenTopic(topic);
   } else if (item) {
     screenItem(item.id);
   } else if (Object.hasOwn(sections, route)) screenPending(route);
   else app.innerHTML = '<h1>Страница не найдена</h1><p>Проверь ссылку или вернись на главную.</p>';
 
   const from = history.state?.from;
-  backEl.textContent = item || from === 'catalog' ? '← В каталог' : '← На главную';
+  const parent = from || (item ? 'catalog' : topic ? 'learn' : 'home');
+  backEl.textContent = parent === 'catalog' ? '← В каталог'
+    : parent === 'learn' ? '← К темам'
+    : parent.startsWith('item/') ? '← К карточке'
+    : parent.startsWith('learn/') ? '← К теме' : '← На главную';
   const heading = app.querySelector('h1');
   document.title = header.hidden ? heading.textContent : heading.textContent + ' · Сортировка мусора';
   heading.tabIndex = -1;
@@ -790,9 +826,18 @@ function draw() {
   window.scrollTo(0, history.state?.y || 0);
 }
 
+app.addEventListener('click', event => {
+  const button = event.target.closest('[data-topic]');
+  if (!button) return;
+  const target = 'learn/' + button.dataset.topic;
+  if (history.state?.from === target) history.back();
+  else go(target);
+});
+
 backEl.onclick = () => {
   if (history.state?.from) return history.back();
-  const parent = ITEMS.some(it => routeName() === 'item/' + it.id) ? 'catalog' : 'home';
+  const parent = ITEMS.some(it => routeName() === 'item/' + it.id) ? 'catalog'
+    : ITEMS.some(it => routeName() === 'learn/' + it.id) ? 'learn' : 'home';
   history.replaceState(null, '', '#/' + parent);
   draw();
 };
