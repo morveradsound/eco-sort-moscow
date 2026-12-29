@@ -84,17 +84,31 @@ def check_scale(page, item):
 
 
 def check_topic(page, item):
+    title = page.locator("h1").inner_text()
     page.locator(".cta[data-topic]").click()
     expect(page).to_have_url(re.compile(f"#/learn/{item}$"))
-    expect(page.locator("article")).to_be_visible()
+    expect(page.locator("h1")).to_have_text(title)
+    chapters = page.locator("article section")
+    assert 2 <= chapters.count() <= 3
+    for chapter in chapters.all():
+        expect(chapter.locator("h2")).to_be_visible()
+        expect(chapter.locator("p")).to_be_visible()
+    expect(page.locator(".takeaway h2")).to_have_text("Главное, что стоит запомнить")
+    expect(page.locator(".takeaway p")).to_be_visible()
+    expect(page.locator("#practice")).to_have_text("Обратно к предмету")
+    expect(page.locator("main")).not_to_contain_text("Как читать шкалу")
+    expect(page.locator(".references[open]")).to_have_count(0)
+    check_width(page)
+    page.locator("summary").click()
     expect(page.get_by_text("Дата проверки — 29.12.2026")).to_be_visible()
     links = page.locator(".sources a").all()
-    assert links and all(a.inner_text() and a.get_attribute("href").startswith("https://")
-                         and a.get_attribute("href") in CONTENT for a in links)
-    for value in ESTIMATES.get(item, []):
-        source = "E2" if item == "cup" or value == "100–500 лет" else "E1"
-        link = page.locator(".sources a").filter(has_text=source + " ·")
-        assert link.get_attribute("href") in next(s for s in CONTENT.splitlines() if s.startswith(f"- **{source}**"))
+    ids = page.evaluate("id => ITEMS.find(i => i.id === id).sources.split(' ')", item)
+    expected = {url for line in CONTENT.splitlines() if any(
+        line.startswith(f"- **{key}**") for key in ids) for url in re.findall(r"https://\S+", line)}
+    if item not in ("battery", "glass"):
+        expected.add("https://doi.org/10.1126/science.aaf1703")
+    assert {a.get_attribute("href") for a in links} == expected
+    assert all(a.inner_text() and not re.search(r"\b[A-Z]\d+\b", a.inner_text()) for a in links)
     if item == "cup":
         expect(page.locator(".place")).to_have_attribute("href", ECO)
     if item == "battery":
@@ -146,17 +160,44 @@ def check_app(browser, width):
     page.locator("#back").click()
     expect(heading).to_have_text("Сортировка мусора")
     page.locator('[data-route="learn"]').click()
-    expect(page.locator(".topic")).to_have_count(10)
+    expect(page.locator(".directions button")).to_have_count(4)
     check_width(page)
-    page.locator('[data-topic="pet"]').click()
-    page.locator("#practice").click()
-    expect(heading).to_have_text("ПЭТ-бутылка")
-    for selector in ("article", ".topics", ".menu"):
+    for direction, example in [("everyday", "pet"), ("materials", "wrap"),
+                               ("complex", "battery"), ("recycling", "can")]:
+        page.locator(f'[data-go="learn/{direction}"]').click()
+        expect(page).to_have_url(re.compile(f"#/learn/{direction}$"))
+        check_width(page)
+        if direction == "everyday":
+            expect(page.locator(".topic")).to_have_count(10)
+        if direction == "materials":
+            expect(page.locator(".chip")).to_have_count(7)
+            page.locator('[data-go="learn/pet01"]').click()
+            expect(heading).to_have_text("Пластик PET 01")
+            check_width(page)
+            page.locator("#back").click()
+            expect(heading).to_have_text("Материалы и маркировка")
+        page.locator(f'[data-topic="{example}"]').click()
+        name = heading.inner_text()
+        page.locator("summary").click()
+        page.locator("#practice").click()
+        expect(page.locator(".verdict")).to_be_visible()
+        expect(heading).to_have_text(name)
+        if example == "pet":
+            page.locator('[data-go="learn/pet01"]').click()
+            expect(heading).to_have_text("Пластик PET 01")
+            page.locator("#back").click()
+            expect(page.locator(".verdict")).to_be_visible()
         page.locator("#back").click()
-        expect(page.locator(selector)).to_be_visible()
+        expect(page.locator(".references[open]")).to_be_visible()
+        page.locator("#back").click()
+        expect(page).to_have_url(re.compile(f"#/learn/{direction}$"))
+        page.locator("#back").click()
+        expect(page.locator(".directions")).to_be_visible()
+    page.locator("#back").click()
+    expect(page.locator(".menu")).to_be_visible()
     assert not errors, errors
     page.close()
-    print(f"{width} px: 10 карточек, 9 шкал, 10 тем и возврат — OK")
+    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 4 направления и возврат — OK")
 
 
 if __name__ == "__main__":
