@@ -98,26 +98,26 @@ h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:#6f6a62;ma
 /* ── разделитель и шкала внутри экрана 2 ── */
 .secsplit{height:0;border-top:1px solid #ded7c9;margin:30px 0 0}
 .tlh{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:22px 0 14px}
-.tlcard{background:#fff;border:1px solid #e9e3d9;border-radius:20px;padding:12px 14px;list-style:none;margin:12px 0 0}
-.tlrow{display:grid;grid-template-columns: minmax(85px,30%) 24px minmax(0,1fr);align-items:center;gap:5px;min-height:42px;font-size:13px;line-height:1.35;color:#5f5a53;overflow-wrap:anywhere}
-.tlrow>span{padding:7px 0;text-align:right;font-variant-numeric:tabular-nums}
-.tlrow>div{padding:7px 0}
-.tlrow i{align-self:stretch;display:grid;place-items:center;background:linear-gradient(#e8e2d8,#e8e2d8) center/4px 100% no-repeat}
-.tlrow:first-child i{background-position:center bottom;background-size:4px 50%}
-.tlrow:last-child i{background-position:center top;background-size:4px 50%}
-.tlrow i::before{content:"";width:12px;height:2px;background:#cfc8bc}
-.tlpart{font-size:14px;color:#1b1b1b;font-weight:650}
+.tlcard{background:#fff;border:1px solid #e9e3d9;border-radius:20px;padding:12px 9px;margin:0}
+.tlscale{list-style:none;padding:0;margin:0}
+.tlrow{display:grid;grid-template-columns:max(100px,32%) 20px minmax(0,1fr);align-items:center;gap:4px;min-height:36px;font-size:13px;line-height:1.3;color:#5f5a53;overflow-wrap:anywhere}
+.tlrow>span{text-align:right;font-variant-numeric:tabular-nums}
+.tlrow>div{padding:7px 4px 7px 0}
+.tlrow i{align-self:stretch;display:grid;place-items:center;background:linear-gradient(#e8e2d8,#e8e2d8) center/3px 100% no-repeat}
+.tlrow:first-child i{background-position:center bottom;background-size:3px 50%}
+.tlrow:last-child i{background-position:center top;background-size:3px 50%}
+.tlrow i::before{content:"";width:11px;height:2px;background:#b8b0a4}
+.tlpart{font-size:16px;color:#1b1b1b;font-weight:650;min-height:48px;border-radius:12px;background:#faf7f2;background:color-mix(in srgb,var(--color) 8%,white)}
+.tlpart>span{color:var(--color);letter-spacing:-.02em}
 .tlpart i::before{width:12px;height:12px;border-radius:50%;background:var(--color);box-shadow:0 0 0 2px #fff}
-.tlnote{font-size:13px;color:#6f6a62;line-height:1.5;margin:14px 0 0}
-.tlnote b{color:#5f5a53;font-weight:650}
-.close{font-size:17px;line-height:1.45;margin:26px 0 0;color:#1b1b1b}
+.tlpart small{display:block;color:#5f5a53;font-size:12px;font-weight:500;margin-bottom:2px}
+.tlcaption{margin:0 0 6px;text-align:center;color:#6f6a62;font-size:12px}
+.tlnote{font-size:14px;color:#5f5a53;line-height:1.45;margin:12px 0 0}
+.unknown{margin:0;padding:6px 8px;font-size:15px;font-weight:600}
+.tlscale+.unknown{border-top:1px solid #e9e3d9;margin-top:8px;padding:12px 4px 2px;font-size:14px;font-weight:500}
 
-/* Шкала и связанные темы */
+/* Связанные темы */
 a{color:#235e85;text-underline-offset:3px}
-.tlrow small,.tlrow a{display:block;font-weight:500;font-size:12px}
-.tlrow small{color:#5f5a53;margin-bottom:3px}
-.tlrow a{margin-top:5px}
-.unknown{margin:12px 0;font-size:14px}
 .topics{display:grid;gap:10px}
 .topic{flex-direction:row;text-align:left;line-height:1.3;font-weight:600}
 .topic .art{width:56px;height:56px;flex:none}
@@ -128,8 +128,6 @@ a{color:#235e85;text-underline-offset:3px}
 .place{font-weight:600}
 article p:last-child{margin:0}
 .cell .pc{font-size:12px}
-.tlpart>span{font-size:13px}
-.tlnote{font-size:14px}
 .verdict{margin-bottom:16px}
 .steps{margin-bottom:12px}
 .topics .topic{overflow-wrap:anywhere}
@@ -358,7 +356,7 @@ const ITEMS = [
       {name:'Стаканчик', cat:'mixed', art:'part-cupbody'}
     ],
     one:'А проще всего — налить кофе в свою кружку.',
-    marks:['cup','cap'], unknown:'Для кофейной крышки точный срок неизвестен. Бумага и полимерный слой стаканчика разрушаются по-разному.',
+    marks:['cup'], unknown:'В источнике не уточнён состав стаканчика. Для кофейной крышки точный срок неизвестен. Бумага и полимерный слой стаканчика разрушаются по-разному.',
     topic:'Почему стаканчик не сдают с бумагой?',
     text:[
       'Бумагу обычно защищает слой полимера. Такой стаканчик не подходит для синего бака. С 2026 года его можно отдельно сдать в городские экоцентры «Экотехпром». Для этого ополосни стаканчик, высуши и проверь условия конкретного центра.',
@@ -482,6 +480,8 @@ const ITEMS = [
 ];
 
 const SOURCES = {
+  // A1: крупнейшая изученная особь — 392 ± 120 лет. Это не срок жизни всего вида.
+  A1: [["Nielsen и др. · Возраст гренландской акулы (392 ± 120 лет у крупнейшей изученной особи)", "https://doi.org/10.1126/science.aaf1703"]],
   M1: [["Экотехпром · Раздельное накопление отходов", "https://eco-pro.ru/about/services/rno/"]],
   M2: [["Экотехпром · Зона обслуживания, включая ТиНАО", "https://eco-pro.ru/contacts/"]],
   M3: [["Экотехпром · Как правильно сдавать вторсырьё", "https://eco-pro.ru/press/blog/kak-pravilno-sdavat-vtorsyre-sovety-regionalnogo-operatora/"]],
@@ -533,22 +533,30 @@ function artSVG(symbol, greasy, cls) {
   return '<svg class="' + (cls || 'art') + '" viewBox="0 0 120 120" aria-hidden="true">' + inner + '</svg>';
 }
 
-// Порядок задаёт только расположение строк. Диапазон не сводим к одной точке.
+// Общий порядок строк нелинейной шкалы. Для каждого предмета берём только его оценки.
 const AXIS = [
-  ['0', ''], ['1 год', ''], ['20 лет', 'Пример срока ипотеки'],
-  ['80 лет', 'Условная человеческая жизнь'], ['100 лет', ''],
-  ['200 лет', ''], ['450 лет', ''], ['500 лет', '']
+  {value:'0'}, 'news', 'box', 'apple', {value:'1 год'},
+  {value:'20 лет', name:'Ипотека'}, 'cup',
+  {value:'80 лет', name:'Жизнь человека'}, 'cap', 'can',
+  {value:'≈400 лет', name:'Гренландская акула'}, 'pet'
 ];
 
-// Каждая оценка располагается перед указанным делением.
 const MARKS = {
-  news: {before:'1 год', value:'≈6 недель', name:'Обычная газета', compare:true, cat:'paper', ref:'E1'},
-  box: {before:'1 год', value:'≈2 месяца', name:'Картонная коробка', compare:true, cat:'paper', ref:'E1'},
-  apple: {before:'1 год', value:'≈2 месяца', name:'Пример — яблочный огрызок', cat:'mixed', ref:'E1'},
-  cup: {before:'80 лет', value:'≈30 лет', name:'Стаканчик с собой. Точный состав не указан', cat:'mixed', ref:'E2'},
-  cap: {before:'200 лет', value:'100–500 лет', name:'Бутылочная крышка из PP', compare:true, cat:'plastic', ref:'E2'},
-  can: {before:'200 лет', value:'≈200 лет', name:'Алюминиевая банка. Коррозия металла', cat:'metal', ref:'E1'},
-  pet: {before:'450 лет', value:'≈450 лет', name:'Пластиковая бутылка от напитка. Возможно дробление на частицы', cat:'plastic', ref:'E1'}
+  news: {value:'≈6 недель', name:'Газета', label:'Для сравнения', cat:'paper'},
+  box: {value:'≈2 месяца', name:'Картон', label:'Для сравнения', cat:'paper'},
+  apple: {value:'≈2 месяца', name:'Яблочный огрызок', label:'Пример', cat:'mixed'},
+  cup: {value:'≈30 лет', name:'Стаканчик', cat:'mixed'},
+  cap: {value:'100–500 лет', name:'Крышка PP', label:'Для сравнения', cat:'plastic'},
+  can: {value:'≈200 лет', name:'Банка', cat:'metal'},
+  pet: {value:'≈450 лет', name:'Бутылка', cat:'plastic'}
+};
+
+const UNTIMED = {
+  cup:'Крышка — срок неизвестен',
+  pet:'Плёнка — срок неизвестен',
+  glass:'Стекло не биоразлагается',
+  tetra:'Единого срока для всех слоёв нет',
+  receipt:'Точный срок не установлен'
 };
 
 function external(url, label, cls='') {
@@ -556,23 +564,28 @@ function external(url, label, cls='') {
 }
 
 function timelineHTML(it) {
-  const marks = it.marks.map(key => MARKS[key]);
-  let h = '<p class="tlnote"><b>Условная нелинейная шкала.</b> Равные отрезки обозначают разные промежутки времени.</p>';
-  if (it.unknown) h += '<p class="unknown">' + esc(it.unknown) + '</p>';
-  h += '<ul class="tlcard">';
-  for (const [tick, analogy] of AXIS) {
-    const group = marks.filter(m => m.before === tick);
-    for (const m of group) {
-      const context = m.ref === 'E1' ? 'Морская оценка' : 'Учебный ориентир';
-      h += `<li class="tlrow tlpart" style="--color:${cat(m.cat).color}">
-        <span>${m.value}</span><i></i><div>${m.compare ? '<small>Для сравнения</small>' : ''}
-        ${m.name}${external(SOURCES[m.ref][0][1], context + ' · ' + m.ref)}</div></li>`;
+  const unknown = UNTIMED[it.id] ? `<p class="unknown">${UNTIMED[it.id]}</p>` : '';
+  if (!it.marks.length) return `<div class="tlcard">${unknown}</div>`;
+
+  const rows = AXIS.filter(row => typeof row !== 'string' || it.marks.includes(row));
+  if (it.marks.includes('cap')) rows.push({value:'500 лет'});
+
+  const scale = rows.map(row => {
+    if (typeof row !== 'string') {
+      return `<li class="tlrow"><span>${row.value}</span><i></i><div>${row.name || ''}</div></li>`;
     }
-    if (!group.some(m => m.value === '≈' + tick)) {
-      h += `<li class="tlrow"><span>${tick}</span><i></i><div>${analogy}</div></li>`;
-    }
-  }
-  return h + '</ul><p class="tlnote">Сроки ориентировочные, зависят от материала и условий. Примеры — из просветительских материалов, не прогноз для Москвы. Пластик может распадаться на мелкие частицы, но не обязательно исчезает.</p>';
+    const mark = MARKS[row];
+    const label = mark.label ? `<small>${mark.label}</small>` : '';
+    return `<li class="tlrow tlpart" style="--color:${cat(mark.cat).color}">
+      <span>${mark.value}</span><i></i><div>${label}${mark.name}</div></li>`;
+  }).join('');
+
+  const plastic = ['cup','pet','tetra'].includes(it.id);
+  const note = plastic ? 'Распад пластика на микропластик не означает его исчезновения.'
+    : it.id === 'can' ? 'Металл постепенно разрушается из-за коррозии.' : 'Шкала условная.';
+  return `<div class="tlcard"><p class="tlcaption">Нелинейная шкала</p>
+    <ul class="tlscale">${scale}</ul>${unknown}</div>
+    <p class="tlnote">Сроки приблизительные и зависят от условий окружающей среды. ${note}</p>`;
 }
 
 function screenLearn() {

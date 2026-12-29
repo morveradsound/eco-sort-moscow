@@ -16,7 +16,7 @@ ECO = "https://eco-pro.ru/regional-operator/ecocenter/"
 # Тексты ответов проверяем независимо от реализации карточек.
 ANSWERS = dict(re.findall(r"^### \d+\. .*? — (\w+)\n\*\*Куда выбрасывать:\*\* «([^»]+)»", CONTENT, re.M))
 ESTIMATES = {
-    "cup": ["≈30 лет", "100–500 лет"], "wrap": ["≈6 недель"],
+    "cup": ["≈30 лет"], "wrap": ["≈6 недель"],
     "pet": ["100–500 лет", "≈450 лет"], "can": ["≈200 лет"], "glass": [],
     "tetra": ["≈2 месяца"], "bag": ["≈6 недель", "≈2 месяца"],
     "food": ["≈2 месяца"], "receipt": ["≈6 недель"],
@@ -37,30 +37,50 @@ def check_scale(page, item):
         expect(page.get_by_role("link", name="Где сдать батарейки")).to_have_attribute("href", ECO)
         return
     expect(scale).to_be_visible()
-    expect(page.locator(".tlnote").first).to_contain_text("Условная нелинейная")
-    expect(page.locator(".tlnote").last).to_contain_text("не прогноз для Москвы")
-    labels = scale.locator(".tlrow > span").all_inner_texts()
-    assert [s for s in labels if s not in ESTIMATES[item]] == [
-        "0", "1 год", "20 лет", "80 лет", "100 лет",
-        *([] if item == "can" else ["200 лет"]),
-        *([] if item == "pet" else ["450 лет"]), "500 лет",
+    expect(scale.locator("a")).to_have_count(0)
+    assert not re.search(r"\b[A-Z]\d+\b|Учебный ориентир|Морская оценка|Точный состав", scale.inner_text())
+    unknown = {
+        "cup": "Крышка — срок неизвестен", "pet": "Плёнка — срок неизвестен",
+        "glass": "Стекло не биоразлагается", "tetra": "Единого срока для всех слоёв нет",
+        "receipt": "Точный срок не установлен",
+    }
+    if item in unknown:
+        expect(scale.locator(":scope > .unknown")).to_have_text(unknown[item])
+    if item == "glass":
+        expect(scale.locator(".tlrow")).to_have_count(0)
+        assert not re.search(r"\d", scale.inner_text())
+        return
+
+    expect(scale.locator(".tlcaption")).to_have_text("Нелинейная шкала")
+    note = page.locator(".tlnote").inner_text()
+    assert note.startswith("Сроки приблизительные") and note.count(".") <= 2
+    if item in ("cup", "pet", "tetra"):
+        assert "Распад пластика на микропластик не означает его исчезновения" in note
+    ticks = scale.locator(".tlrow:not(.tlpart)")
+    assert ticks.locator("span").all_inner_texts() == [
+        "0", "1 год", "20 лет", "80 лет", "≈400 лет", *(["500 лет"] if item == "pet" else [])
+    ]
+    assert ticks.locator("div").all_inner_texts()[2:5] == [
+        "Ипотека", "Жизнь человека", "Гренландская акула"
     ]
     assert scale.locator(".tlpart > span").all_inner_texts() == ESTIMATES[item]
     for row in scale.locator(".tlpart").all():
         value = row.locator("span").inner_text()
         if value == "100–500 лет" or item in ("wrap", "bag", "receipt", "tetra"):
-            expect(row).to_contain_text("Для сравнения")
-        source = "E2" if item == "cup" or value == "100–500 лет" else "E1"
-        link = row.locator("a")
-        expect(link).to_contain_text(source)
-        assert link.get_attribute("href") in next(s for s in CONTENT.splitlines() if s.startswith(f"- **{source}**"))
-    if item in ("glass", "pet", "receipt", "tetra"):
-        expect(page.locator(".unknown")).to_be_visible()
-    expect(scale).to_contain_text("ипотеки")
-    expect(scale).to_contain_text("человеческая жизнь")
-    assert scale.evaluate("""list => [...list.children].every((r,i,rows) =>
-        r.offsetHeight > 0 && (!i || rows[i-1].getBoundingClientRect().bottom
-            <= r.getBoundingClientRect().top))"""), f"Пересечение строк: {item}"
+            expect(row.locator("small")).to_have_text("Для сравнения")
+        if item == "food":
+            expect(row.locator("small")).to_have_text("Пример")
+    if item == "cup":
+        expect(scale.locator(".tlpart div")).to_have_text("Стаканчик")
+        expect(scale).not_to_contain_text("100–500")
+    if item == "pet":
+        expect(scale.locator(".tlpart div")).to_have_text(["Для сравненияКрышка PP", "Бутылка"])
+    assert scale.locator(".tlscale").evaluate("""list => [...list.children].every((r,i,rows) => {
+        const [time, axis, name] = [...r.children].map(c => c.getBoundingClientRect());
+        return time.right <= axis.left && axis.right <= name.left &&
+            r.offsetHeight > 0 && (!i || rows[i-1].getBoundingClientRect().bottom
+            <= r.getBoundingClientRect().top);
+    })"""), f"Пересечение строк: {item}"
 
 
 def check_topic(page, item):
@@ -71,6 +91,10 @@ def check_topic(page, item):
     links = page.locator(".sources a").all()
     assert links and all(a.inner_text() and a.get_attribute("href").startswith("https://")
                          and a.get_attribute("href") in CONTENT for a in links)
+    for value in ESTIMATES.get(item, []):
+        source = "E2" if item == "cup" or value == "100–500 лет" else "E1"
+        link = page.locator(".sources a").filter(has_text=source + " ·")
+        assert link.get_attribute("href") in next(s for s in CONTENT.splitlines() if s.startswith(f"- **{source}**"))
     if item == "cup":
         expect(page.locator(".place")).to_have_attribute("href", ECO)
     if item == "battery":
