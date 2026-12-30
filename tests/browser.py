@@ -253,10 +253,90 @@ def check_app(browser, width):
     print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 3 направления, 4 ссылки, «Скоро» и возврат — OK")
 
 
+def check_privacy(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 760}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors, requests = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    clean = "https://morveradsound.github.io/eco-sort-moscow/index.html"
+    entry = clean + "?name=PRIVATE&tgWebAppStartParam=PRIVATE"
+    target = "https://mc.yandex.ru/watch/116414632"
+    expected = target + "?page-url=https%3A%2F%2Fmorveradsound.github.io%2Feco-sort-moscow%2Findex.html"
+    context.add_cookies([{"name": "probe", "value": "PRIVATE", "url": target,
+                          "sameSite": "None", "secure": True}])
+    page.add_init_script("""window.Telegram = {WebApp: {initData: 'PRIVATE',
+        initDataUnsafe: {user: {id: 12345678, first_name: 'PRIVATE'}}}};
+        localStorage.setItem('test-progress', 'PRIVATE');""")
+
+    def intercept(route):
+        req = route.request
+        if req.is_navigation_request() and req.url.split("#")[0] == entry:
+            route.fulfill(path=ROOT / "index.html")
+            return
+        requests.append(req)
+        # Не отправляем тестовые визиты в реальный счётчик.
+        if len(requests) == 1:
+            route.fulfill(status=204)
+        else:
+            route.abort()
+
+    context.route("**/*", intercept)
+    panel = page.locator(".privacy")
+    allow = panel.locator('[data-choice="yes"]')
+    deny = panel.locator('[data-choice="no"]')
+    home = entry + "#tgWebAppData=PRIVATE"
+    page.goto(home, referer="https://example.org/?token=PRIVATE")
+    panel.locator("summary").click()
+    check_width(page)
+    assert not requests
+    deny.click()
+    page.reload()
+    page.locator('[data-route="catalog"]').click()
+    expect(page.locator(".grid .item")).to_have_count(10)
+    page.locator("#back").click()
+    expect(page.locator("h1")).to_have_text("Сортировка мусора")
+    panel.locator("summary").click()
+    assert not requests
+    with page.expect_request(target + "*"):
+        allow.click()
+    expect(deny).to_have_text("Отозвать согласие")
+    page.locator('[data-route="learn"]').click()
+    page.locator('[data-go="learn/recycling"]').click()
+    page.locator("#back").click()
+    page.locator("#back").click()
+    assert len(requests) == 1
+    # Сохранённое согласие, отказ сети и открытие карточки.
+    with page.expect_request(target + "*"):
+        page.reload()
+    page.locator('[data-route="catalog"]').click()
+    page.locator('[data-open="bag"]').click()
+    expect(page.locator(".verdict")).to_be_visible()
+    page.locator("#back").click()
+    page.locator("#back").click()
+    panel.locator("summary").click()
+    expect(deny).to_have_text("Отозвать согласие")
+    deny.click()
+    page.reload()
+    expect(panel.locator("summary")).to_contain_text("выкл.")
+    page.locator('[data-route="places"]').click()
+    expect(page.locator(".places a")).to_have_count(4)
+    assert len(requests) == 2, len(requests)
+    for req in requests:
+        headers = req.all_headers()
+        assert req.method == "GET" and req.url == expected and req.post_data is None
+        assert "referer" not in headers and "cookie" not in headers
+        assert "PRIVATE" not in str(headers) and "12345678" not in str(headers)
+    assert not errors, errors
+    context.close()
+    print(f"{width} px: согласие, отказ, отзыв, один запрос и блокировка сети — OK")
+
+
 if __name__ == "__main__":
     assert hashlib.sha256((ROOT / "Index_V11.html").read_bytes()).hexdigest() == V11, "Изменён V11"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
         for width in (320, 390):
             check_app(browser, width)
+            check_privacy(browser, width)
         browser.close()

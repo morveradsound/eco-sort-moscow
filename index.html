@@ -169,6 +169,11 @@ article p:last-child{margin:0}
 .references .note{margin:0 0 8px}
 .references .sources:last-child{margin-bottom:6px}
 .references a{overflow-wrap:anywhere}
+.privacy{margin-top:20px;font-size:14px;color:#5f5a53}
+.privacy summary{cursor:pointer;padding:12px 0;color:#235e85}
+.privacy p{margin:0 0 10px}
+.privacy .choices{display:flex;flex-wrap:wrap;gap:8px}
+.privacy button{font:inherit;color:#235e85;background:white;border:1px solid #e4ddd1;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
 .references+.cta{margin-top:16px}
 
 /* Главная */
@@ -916,6 +921,78 @@ function icon(path, color) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 }
 
+// Согласие относится только к этой версии условий и этому счётчику.
+const consentKey = 'eco-sort-moscow:metrika:116414632:v1';
+let visitStarted = false;
+let pendingVisit;
+let choice = readChoice();
+
+function readChoice() {
+  try {
+    const saved = localStorage.getItem(consentKey);
+    return saved === 'yes' ? 'yes' : '';
+  } catch {
+    return '';
+  }
+}
+
+async function countOpening() {
+  if (choice !== 'yes' || visitStarted) return;
+  visitStarted = true;
+  try {
+    pendingVisit = new AbortController();
+    // Только один GET. Не даём стороннему скрипту доступ к странице и Telegram.
+    const counter = new URL('https://mc.yandex.ru/watch/116414632');
+    counter.searchParams.set('page-url', 'https://morveradsound.github.io/eco-sort-moscow/index.html');
+    await fetch(counter, {
+      mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      redirect: 'error', cache: 'no-store', signal: pendingVisit.signal
+    });
+  } catch {
+    // Блокировка, отзыв или отсутствие сети не влияют на приложение. Без повторов.
+  } finally {
+    pendingVisit = undefined;
+  }
+}
+
+function showPrivacy(notice = '') {
+  const panel = app.querySelector('.privacy');
+  if (!panel) return;
+  const enabled = choice === 'yes';
+  panel.innerHTML = `<summary>Конфиденциальность и аналитика · ${enabled ? 'вкл.' : 'выкл.'}</summary>
+    <p>Приложение работает и без аналитики. Если разрешишь, Яндекс Метрика получит один запрос за открытие для оценки числа посетителей и визитов.</p>
+    <p>Яндекс увидит IP-адрес, технические сведения браузера и постоянный адрес приложения без параметров. Мы не отправляем cookies, данные Telegram, ответы, прогресс и переходы по разделам.</p>
+    <p>Согласие сохраняется в этом браузере до отзыва или очистки данных сайта. Здесь же можно отозвать согласие для следующих открытий. Отзыв не удалит уже отправленные сведения.</p>
+    <p>${external('https://yandex.ru/legal/confidential/', 'Политика конфиденциальности Яндекса')}</p>
+    <div class="choices">${enabled ? '<button data-choice="no">Отозвать согласие</button>' :
+      '<button data-choice="no">Отказаться</button><button data-choice="yes">Разрешить аналитику</button>'}</div>
+    <p role="status"></p>`;
+  panel.querySelector('[role="status"]').textContent = notice;
+  panel.onclick = event => {
+    const button = event.target.closest('button[data-choice]');
+    if (!button || !event.isTrusted) return;
+    choice = button.dataset.choice;
+    let message = choice === 'yes' ? 'Аналитика разрешена.' : 'Аналитика отключена.';
+    try {
+      if (choice === 'yes') localStorage.setItem(consentKey, choice);
+      else localStorage.removeItem(consentKey);
+    } catch {
+      message += ' Выбор действует до закрытия страницы. Для сброса прошлых настроек очисти данные сайта.';
+    }
+    if (choice === 'yes') countOpening();
+    else pendingVisit?.abort();
+    showPrivacy(message);
+    panel.querySelector('summary').focus({preventScroll:true});
+  };
+}
+
+window.addEventListener('storage', event => {
+  if (event.key !== consentKey && event.key !== null) return;
+  choice = readChoice();
+  if (choice !== 'yes') pendingVisit?.abort();
+  showPrivacy();
+});
+
 function screenHome() {
   const pin = icon('M16 29S6 19 6 12a10 10 0 1 1 20 0c0 7-10 17-10 17ZM20 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0','#0b7440');
   function tile(id, style, image) {
@@ -945,7 +1022,9 @@ function screenHome() {
       ${tile('places','secondary',pin)}
       ${tile('quiz','row',icon('M26 14v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h13M10 15l6 6L29 4','#2f6e96'))}
       ${tile('progress','row progress',icon('M5 26V18M15 26V11M25 26V4M2 27h27','#6f6a62'))}
-    </nav></div>`;
+    </nav>
+    <details class="privacy"></details></div>`;
+  showPrivacy();
   app.querySelectorAll('[data-route]:enabled').forEach(button => {
     button.onclick = () => go(button.dataset.route);
   });
@@ -1054,6 +1133,7 @@ function goBack() {
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', draw);
 draw();
+countOpening();
 </script>
 </body>
 </html>
