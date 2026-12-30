@@ -146,12 +146,47 @@ article p:last-child{margin:0}
 .streams>div{padding:10px 5px;border-radius:12px;background:#faf7f2;line-height:1.35;overflow-wrap:anywhere}
 .streams .blue{color:#0a5fae;background:#eef5fb}
 .streams .gray{background:#f1efeb}
-.streams .accepted{color:#0b653b;background:#f1f4f0}
 .streams b{display:block}
 .streams small{display:block;font-size:13px;margin-top:3px}
-.process .junction{display:block;width:100%;height:24px;color:#8a847a}
-.sorting{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px}
-.sorting .art{width:42px;height:42px}
+.directions .primary>span{min-width:0;overflow-wrap:anywhere}
+.directions .secondary .open{display:block;color:#235e85;font-size:14px;margin-top:10px}
+.directions .action{padding:10px 12px}
+.study{overflow-wrap:anywhere}
+.study .topic{padding:14px 12px;min-width:0}
+.study .topic>span{min-width:0}
+.study .topic small{margin:4px 0 0;font-size:14px;line-height:1.35}
+.study .topic .art{width:50px;height:50px;color:#2f6e96}
+.study .topic:after{flex:none}
+.study .back{display:block;text-align:left;line-height:1.4;padding:10px 0}
+.study .place{min-height:44px}
+.study .references summary{line-height:1.35}
+.study .references p{font-size:15px;margin:0 0 14px}
+.study .references{margin-top:10px}
+.study .references:last-child{margin-top:22px}
+.study .easy{margin:16px 0}
+.streams .step{margin:8px 0;font-size:14px;line-height:1.35}
+.step:before{content:'↓';display:block;font-size:18px}
+.process .outcome{margin:10px 0 0;padding:9px 6px;border-radius:10px;background:#faf7f2}
+.process .selected{background:#f1f4f0;color:#0b653b}
+.chain{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:6px 10px;margin-bottom:10px;padding:14px}
+.chain .art{width:46px;height:46px;color:#0b653b}
+.chain p{margin:0;grid-column:1/-1;font-size:15px}
+.chain .path{color:#0b653b;line-height:1.45;font-weight:600}
+.mark{text-align:center}
+.mark-row{display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:4px}
+.mark-row b{color:#235e85;font-size:23px;min-width:60px;text-align:center}
+.sample{display:flex;justify-content:space-around;border-top:1px solid #e9e3d9;margin-top:12px;padding-top:8px;font-size:14px}
+.sample .art{display:block;width:70px;height:70px;margin:auto}
+.mark figcaption{font-size:14px;color:#5f5a53;margin-top:12px}
+.codes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.codes .code{display:flex;align-items:center;gap:8px}
+.code b{flex:0 0 40px;background:#f1f4f0;color:#0b653b;padding:7px 0;text-align:center;border-radius:10px;font-size:19px}
+@media(max-width:349px){
+  .study .streams{grid-template-columns:1fr}
+  .study .streams>div{border-left:4px solid #8a847a}
+  .study .streams .blue{border-color:#0a5fae}
+  .directions .primary .art{width:24%}
+}
 .process figcaption{font-size:13px;margin:12px 4px 0;color:#5f5a53}
 @media(max-width:349px){
   .directions .secondary{display:flex;flex-direction:row;align-items:center;gap:10px}
@@ -169,11 +204,6 @@ article p:last-child{margin:0}
 .references .note{margin:0 0 8px}
 .references .sources:last-child{margin-bottom:6px}
 .references a{overflow-wrap:anywhere}
-.privacy{margin-top:20px;font-size:14px;color:#5f5a53}
-.privacy summary{cursor:pointer;padding:12px 0;color:#235e85}
-.privacy p{margin:0 0 10px}
-.privacy .choices{display:flex;flex-wrap:wrap;gap:8px}
-.privacy button{font:inherit;color:#235e85;background:white;border:1px solid #e4ddd1;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
 .references+.cta{margin-top:16px}
 
 /* Главная */
@@ -664,17 +694,10 @@ function timelineHTML(it) {
 
 // Направления ссылаются на существующие предметы. Новые темы добавляем по готовности.
 const DIRECTIONS = [
-  {id:'recycling', title:'Как работает переработка', art:'s-can', hint:'Зачем разделять отходы дома, если их всё равно увозят?'},
-  {id:'materials', title:'Материалы и маркировка', art:'s-pet', hint:'Коды пластика и состав упаковки'},
-  {id:'complex', title:'Сложные отходы', art:'s-battery', hint:'Особые условия приёма'}
+  {id:'recycling', title:'Как работает переработка', art:'s-can', hint:'Куда отправляются отходы после бака и зачем разделять их дома.'},
+  {id:'materials', title:'Материалы и маркировка', art:'s-pet', hint:'Разберись в цифрах на упаковке и научись различать материалы.'},
+  {id:'complex', title:'Сложные отходы', art:'s-battery', hint:'Что делать с техникой, щётками, пакетами и другими непривычными отходами.'}
 ];
-
-function lessonList(ids) {
-  return `<div class="topics">${ids.map(id => {
-    const it = ITEMS.find(item => item.id === id);
-    return `<button class="item topic" data-topic="${id}">${artSVG(it.art)}<span>${it.title}</span></button>`;
-  }).join('')}</div>`;
-}
 
 function screenLearn() {
   const [main, ...others] = DIRECTIONS;
@@ -682,33 +705,12 @@ function screenLearn() {
     <nav class="menu directions" aria-label="Направления">
       <button class="tile primary" data-go="learn/${main.id}">
         <span><strong>${main.title}</strong><small>${main.hint}</small>
-          <span class="action">Смотреть схему →</span></span>${artSVG(main.art)}
+          <span class="action">Смотреть путь отходов →</span></span>${artSVG(main.art)}
       </button>
       ${others.map(d => `<button class="tile secondary" data-go="learn/${d.id}">
-        ${artSVG(d.art)}<span><strong>${d.title}</strong><small>${d.hint}</small></span>
+        ${artSVG(d.art)}<span><strong>${d.title}</strong><small>${d.hint}</small><span class="open">Открыть раздел →</span></span>
       </button>`).join('')}
     </nav>`;
-}
-
-function processHTML() {
-  return `<figure class="stage process" aria-label="Путь отходов из дворовых баков">
-    <div class="streams">
-      <div class="blue"><b>Синий бак</b><small>Вторсырьё</small></div>
-      <div class="gray"><b>Серый бак</b><small>Смешанные отходы</small></div>
-    </div>
-    <svg class="junction" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M48 0V6Q48 12 54 12H146Q152 12 152 6V0M100 12V23m-4-5 4 5 4-5" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="1.5"/>
-    </svg>
-    <div class="sorting">${artSVG('s-pet')}<b>Сортировка</b>${artSVG('s-can')}</div>
-    <svg class="junction" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M100 0V9M48 23V15Q48 9 54 9H146Q152 9 152 15V23M44 18l4 5 4-5M148 18l4 5 4-5" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="1.5"/>
-    </svg>
-    <div class="streams">
-      <div class="accepted"><b>Отобрали</b><small>Направляют на переработку</small></div>
-      <div><b>Не отобрали</b><small>Возможны другие пути</small></div>
-    </div>
-    <figcaption>Батарейки сдают отдельно. В эти баки их класть нельзя.</figcaption>
-  </figure>`;
 }
 
 function sourcesHTML(ids, it) {
@@ -729,51 +731,469 @@ function sourcesHTML(ids, it) {
   return h + '</details>';
 }
 
-function screenDirection(d) {
-  let h = `<h1>${d.title}</h1>`;
-  if (d.id === 'materials') {
-    h += `<p class="sub">Маркировка подсказывает, из чего сделана вещь. Она не гарантирует, что её примут и переработают.</p>
-      <h2>Пластик</h2>
-      <div class="catstrip">${['01 PET','02 HDPE','03 PVC','04 LDPE','05 PP','06 PS','07 OTHER']
-        .map(code => `<span class="chip">${code}</span>`).join('')}</div>
-      <button class="item topic" data-go="learn/pet01">${artSVG('s-pet')}<span>Что означает PET 01?</span></button>
-      <h2>Бумага и картон</h2>${lessonList(['wrap','bag','receipt'])}
-      <h2>Стекло и металл</h2>${lessonList(['glass','can'])}
-      <h2>Упаковка из нескольких материалов</h2>${lessonList(['cup','tetra'])}`;
-  } else if (d.id === 'complex') {
-    h += `<p class="sub">У разных отходов свои условия приёма. Выбери предмет, чтобы узнать подробности.</p>
-      <h2>Отдельный сбор</h2>${lessonList(['battery'])}
-      <h2>Стаканчики и термобумага</h2>${lessonList(['cup','receipt'])}
-      <h2>Мягкие пакеты и плёнка</h2>
-      <p>Приём мягких пакетов и плёнки зависит от маркировки и правил пункта. Некоторые чистые пакеты принимают отдельно. Если приём обычной упаковки не подтверждён, выбери серый бак.</p>
-      ${sourcesHTML(['M6','M7'])}`;
-  } else if (d.id === 'recycling') {
-    h += `<p class="sub">Зачем сортировать дома? Так бумага и упаковка остаются чище, и их легче отобрать для переработки.</p>
-      ${processHTML()}
-      <article class="stage lesson">
-        <h2>Что разделить дома?</h2><p>Чистое сухое вторсырьё положи в синий бак, смешанные отходы — в серый. Влага и остатки еды снижают качество бумаги и других материалов.</p>
-        <h2>Что происходит после вывоза?</h2><p>Отходы поступают на сортировку. Там отбирают пригодное сырьё и разделяют его по материалам. Отобрать удаётся только часть отходов.</p>
-        <h2>Что делают с отобранным сырьём?</h2><p>Его направляют на переработку. Например, алюминий переплавляют, чтобы сделать новые изделия. Даже при переплавке часть металла теряется.</p>
-      </article>
-      <aside class="easy"><p><b>Принимается ≠ переработано.</b> Разделение дома повышает шанс отбора, но не гарантирует переработку.</p></aside>
-      <h2>Примеры разных материалов</h2>${lessonList(['can','glass','tetra','pet'])}
-      ${sourcesHTML(['M1','M3','S4','T1'])}`;
+// Обучение 0.2.1. Источники и дата относятся к ITERATION_0.2.1_LEARN.md.
+const LEARN_SOURCES = {
+  M01: [["АО «Экотехпром» · Экопросвещение","https://eco-pro.ru/regional-operator/environmental-education/"]],
+  M02: [["АО «Экотехпром» · Как правильно сдавать вторсырьё","https://eco-pro.ru/press/blog/kak-pravilno-sdavat-vtorsyre-sovety-regionalnogo-operatora/"]],
+  M03: [["АО «Экотехпром» · Всемирный день вторичной переработки, 15.11.2022","https://eco-pro.ru/press/blog/vsemirnyy-den-vtorichnoy-pererabotki/"]],
+  M04: [["АО «Экотехпром» · Контакты и округа","https://eco-pro.ru/contacts/"]],
+  M05: [["АО «Экотехпром» · Раздельный сбор пластика и стекла в колокола","https://eco-pro.ru/about/services/bells/"]],
+  M06: [["АО «Экотехпром» · Экоцентры регионального оператора","https://eco-pro.ru/regional-operator/ecocenter/"]],
+  M07: [["Экотехпром · Что принимают на Подольских Курсантов","https://eco-pro.ru/press/blog/ekocentr-ao-ekotehprom-o-chem-sprashivayut-moskvichi/"]],
+  M08: [["АО «Экотехпром» · Одежда, бытовая химия и опасные отходы","https://eco-pro.ru/press/blog/odezhda-bytovaya-himiya-i-opasnye-othody-top-predmetov-kotorye-mozhno-otnesti-na-pererabotku/"]],
+  M09: [["Собиратор · Пластиковые пакеты и плёнка","https://sobirator.ru/chto-kuda-sdavat/plastikovye-pakety-i-pljonka/"],["Собиратор · Правила мобильного сбора","https://ecomobil.sobirator.ru/instruction"]],
+  M10: [["Собиратор · Экоцентры и пункты приёма","https://sobirator.ru/ecocenters/"],["Собиратор · Экогид Москвы","https://sobirator.ru/zero-waste-goroda/moskva/"]],
+  M11: [["Москва · Вывоз ненужных вещей","https://www.mos.ru/services/vyvoz/"],["АО «МОСГАЗ»: сообщение о сервисе, 22.11.2026","https://www.mos-gaz.ru/press-service/news-moscow/2026/11/22/10450"]],
+  R01: [["ТР ТС 005/2011 «О безопасности упаковки», приложение 3, консолидированный текст","https://meganorm.ru/mega_doc/dop_norm_update_02082025/sto_rzhd_15_020-2023_standart_oao_rzhd_sistema_upravleniya/0/reshenie_komissii_tamozhennogo_soyuza_ot_16_08_2011_N_769.html"],["ТР ТС 005/2011 · Приложение о маркировке упаковки","https://vednex.ru/regulations/technical-regulations/tr-ts-005-2011"]],
+  R02: [["Совет ЕЭК, решение № 96 от 18.10.2016","https://docs.eaeunion.org/documents/306/2578/"]],
+  S01: [["UNCTAD · Виды пластика и маркировка (2025)","https://unctad.org/system/files/official-document/tcsditcinf2025d7_en.pdf#page=19"]],
+  S02: [["Polymers · Технологии переработки гибких плёнок (2026)","https://www.mdpi.com/2073-4360/18/16/2031"]],
+  S03: [["ITU и UNITAR · Электронные отходы в мире (2024)","https://unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling"]],
+  S04: [["Агентство по охране окружающей среды США · Безопасность литиевых аккумуляторов","https://www.epa.gov/recycle/used-lithium-ion-batteries"]],
+  S05: [["Macromolecular Rapid Communications · Механическая переработка пластика (2021)","https://pubmed.ncbi.nlm.nih.gov/33000883/"]],
+  S06: [["Франк Велле · Вторичное использование PET (2018)","https://www.petcore-europe.org/images/news/pdf/factsheet_the_facts_about_pet_dr_frank_welle_2018.pdf#page=4"]],
+  S07: [["Еврокомиссия · Производство бумаги и картона","https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/PP_revised_BREF_2015.pdf#page=588"],["Международное бюро переработки · Бумага","https://www.bir.org/the-industry/paper"]],
+  S08: [["FEVE · Переплавка стеклянной тары","https://feve.org/glass-recycling-is-colorful/"]],
+  S09: [["Tetra Pak · Изделия из вторичного сырья","https://www.tetrapak.com/en-gb/sustainability/focus-areas/circularity/recycled-products"],["Tetra Pak · Каталог изделий из пластика и алюминия","https://www.tetrapak.com/content/dam/tetrapak/publicweb/gb/en/sustainability/TetraPak-PolyAl-End-Product-Catalogue.pdf#page=8"]],
+  S10: [["Международный институт алюминия · Этапы переработки","https://alustory.international-aluminium.org/recycling/processes/"]]
+};
+
+const PROCESS_QUESTIONS = [
+  ["Почему важно разделять отходы ещё дома?","Когда сухая бумага и картон смешиваются с остатками еды, они намокают и загрязняются. Часть такого сырья уже труднее использовать. Отдельный сбор помогает сохранить качество материала."],
+  ["Разве машины не увозят всё вместе?","В московской системе содержимое синих и серых баков вывозят отдельно. На сортировке эти потоки тоже обрабатывают раздельно. Это правило городской системы; внешний вид одной машины сам по себе не позволяет судить о её маршруте."],
+  ["Как завод различает материалы?","Магнит помогает отделять стальные предметы. Специальные датчики распознают разные материалы по тому, как они отражают свет. Другие устройства отделяют предметы по форме и размеру или выделяют цветные металлы. Например, для отделения алюминия используют вихревые токи — электрические токи, которые возникают в металле в меняющемся магнитном поле. После сортировки пригодное сырьё группируют для передачи на переработку."],
+  ["Если предмет приняли, значит ли это, что его переработают?","Нет. Сбор, сортировка и переработка — разные этапы. Часть предметов не удаётся выделить или использовать из-за загрязнения, состава и особенностей переработки. Именно поэтому чистое сырьё и подходящий маршрут так важны."]
+];
+
+const CHAINS = [
+  ["s-pet","Пластик PET","бутылка → вымытые хлопья или гранулы → упаковка или волокно","Пластик очищают, измельчают и перерабатывают. При подходящем качестве и технологии из вторичного PET можно производить и новые бутылки."],
+  ["s-wrap","Бумага","макулатура → волокнистая масса → новый картон или бумага","Бумажные волокна отделяют в воде; после переработок их свойства меняются, поэтому часть волокон приходится добавлять или заменять."],
+  ["s-glass","Стекло","стеклотара → очищенный стеклобой → новые бутылки или банки","Стеклобой — это осколки стекла. Подходящий стеклобой добавляют в стекломассу и переплавляют. Не всякое стеклянное изделие подходит для этой технологии."],
+  ["s-can","Алюминий","банка → подготовленный металл → переплавка → новые металлические изделия","Вторичный алюминий может стать сырьём для новых банок или других изделий."],
+  ["s-tetra","Картонная упаковка напитков","чистые пакеты → разделение → бумажные волокна и остаток других слоёв","Волокна могут вернуться в бумажное производство; способы использования остальных слоёв зависят от технологии и предприятия."]
+];
+
+const PLASTICS = [
+  {
+    id: "pet01",
+    code: "01 PET",
+    short: "Бутылки для напитков",
+    title: "01 PET / PETE",
+    material: "полиэтилентерефталат",
+    chapters: [
+      [
+        "Где встречается?",
+        "Часто это прозрачные бутылки для воды и других напитков. Из PET делают и некоторые прозрачные лотки и коробочки."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Обычную пустую бутылку от напитков можно сдавать в синий бак. С лотками есть отличие: пункты, которые принимают бутылки, могут не принимать упаковку из листа PET, например лотки. Например, такие изделия исключены из правил московских колоколов и экоцентра на Подольских Курсантов."
+      ],
+      [
+        "Почему одна цифра, а правила разные?",
+        "У бутылок и листовой упаковки отличаются форма и способы изготовления; оборудование и переработчики могут работать с ними по-разному. Сама цифра не определяет маршрут всей вещи."
+      ]
+    ],
+    takeaway: "Привычная PET-бутылка — хороший первый шаг; не считай любой предмет с цифрой 1 такой же бутылкой.",
+    sources: "R01 M01 M05 M07 S01 S06"
+  },
+  {
+    id: "hdpe02",
+    code: "02 HDPE",
+    short: "Флаконы и канистры",
+    title: "02 HDPE / PE-HD",
+    material: "полиэтилен высокой плотности (ПНД)",
+    chapters: [
+      [
+        "Где встречается?",
+        "Часто из него сделаны непрозрачные флаконы шампуня, бутылки моющих средств и канистры. Материал достаточно прочный и подходит для такой тары."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Пустые чистые флаконы от обычных бытовых средств из этого пластика можно сдавать в синий бак. Упаковка с остатками опасной химии — отдельный случай: её маршрут определяют по веществу и правилам отдельного приёма."
+      ]
+    ],
+    takeaway: "Код 02 помогает распознать материал, но сначала убедись, что это подходящая пустая тара.",
+    sources: "R01 M01 M05 S01"
+  },
+  {
+    id: "pvc03",
+    code: "03 PVC",
+    short: "ПВХ",
+    title: "03 PVC / V",
+    material: "поливинилхлорид (ПВХ)",
+    chapters: [
+      [
+        "Где встречается?",
+        "В некоторых упаковочных плёнках, а также в трубах и отделочных материалах. Не вся плотная плёнка сделана из ПВХ."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Обычная упаковка с кодом 03 не входит в стандартный перечень пластика для синего бака и колоколов. Для неё нужен специальный подтверждённый маршрут. Если это обычная пустая упаковка и отдельный приём не найден, отправь её в серый бак. Строительные и опасные отходы требуют своих маршрутов."
+      ]
+    ],
+    takeaway: "ПВХ — название пластика, а не обозначение того, что любая такая вещь годится для дворового бака.",
+    sources: "R01 M01 M05"
+  },
+  {
+    id: "ldpe04",
+    code: "04 LDPE",
+    short: "Полиэтиленовая плёнка",
+    title: "04 LDPE / PE-LD",
+    material: "полиэтилен низкой плотности (ПВД)",
+    chapters: [
+      [
+        "Где встречается?",
+        "Некоторые мягкие пакеты и плёнки, например упаковка из полиэтилена. Плёнка может быть сделана и из других материалов."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Код 04 есть среди типов пластика, указанных оператором. Но мягкие пакеты принимают не везде: в отдельных пунктах действуют свои списки. Чистую полиэтиленовую плёнку можно сдавать отдельно там, где её тип прямо указан. Не нужно выбрасывать всю мягкую упаковку в синий бак только из-за цифры 4."
+      ],
+      [
+        "Что отличает сложную плёнку?",
+        "У некоторых упаковок несколько соединённых слоёв — один материал придаёт прочность, другой защищает продукт. Такие слои сложнее разделить и использовать снова."
+      ]
+    ],
+    takeaway: "Смотри не только на код, но и на форму упаковки.",
+    sources: "R01 M01 M05 M07 M09 M10 S02",
+    related: [
+      "Пакеты и плёнка",
+      "complex/films"
+    ]
+  },
+  {
+    id: "pp05",
+    code: "05 PP",
+    short: "Контейнеры и крышки",
+    title: "05 PP",
+    material: "полипропилен (ПП)",
+    chapters: [
+      [
+        "Где встречается?",
+        "Часто — контейнеры для продуктов, ведёрки и некоторые крышки. PP может использоваться и как плёнка."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Подходящую чистую жёсткую тару из PP можно сдавать в синий бак. Сложные изделия, мягкие упаковки и мелкие детали из этого материала могут иметь другие условия."
+      ]
+    ],
+    takeaway: "05 — знакомый тип пластика для тары, но маркировка не означает, что все изделия из него принимают одинаково.",
+    sources: "R01 M01 M05 S01"
+  },
+  {
+    id: "ps06",
+    code: "06 PS",
+    short: "Полистирол",
+    title: "06 PS",
+    material: "полистирол (ПС)",
+    chapters: [
+      [
+        "Почему один код бывает у разных предметов?",
+        "Полистирол может быть твёрдым, например в части стаканчиков для молочных продуктов, или вспенённым — лёгким материалом с воздушными ячейками, похожим на пенопласт."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "В общих правилах оператора указан обычный PS, но вспенённый PS исключён. Московские колоколы не принимают упаковку PS; в опубликованных правилах городского экоцентра тоже есть такой запрет. Поэтому не выбирай способ сдачи только по цифре 6: проверь именно свою форму предмета в списке подходящего пункта."
+      ]
+    ],
+    takeaway: "Код 06 не равен единому маршруту; особенно важно отличать вспенённые изделия.",
+    sources: "R01 M01 M05 M07",
+    related: [
+      "Пенопласт и вспенённая упаковка",
+      "complex/foam"
+    ]
+  },
+  {
+    id: "other07",
+    code: "07 OTHER",
+    short: "Другие пластики",
+    title: "07 OTHER / O",
+    material: "другие пластики",
+    chapters: [
+      [
+        "Что означает цифра 7?",
+        "Это не название одного пластика. Под ней могут быть разные материалы, например поликарбонат, и некоторые сочетания пластиков."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "Обычная упаковка с таким обозначением не входит в стандартный массовый сбор у городского оператора. Если найден специализированный пункт, узнай, принимает ли он именно этот предмет. Если речь только об обычной пустой упаковке и такого маршрута нет, выбери серый бак. Технику и опасные отходы не выбрасывай в серый бак по маркировке их корпуса."
+      ]
+    ],
+    takeaway: "07 означает «другие материалы», а не «заведомо бесполезный пластик».",
+    sources: "R01 M01 M05 S01"
   }
-  app.innerHTML = h;
+];
+
+const OTHER_MARKS = [
+  ["Бумага и картон",["PAP 20 — гофрокартон (картон с волнистым слоем, например коробка).","PAP 21 — другой картон.","PAP 22 — бумага."],"Обычные чистые и сухие бумажные изделия можно сдавать в синий бак. Но покрытие из плёнки, пропитка и остатки еды могут изменить маршрут. Если при надрыве видна отдельная плёнка, это признак ламинации. Один только блеск ничего надёжно не доказывает: гладкой бывает и обычная бумага. Если не уверен в типе покрытия, ищи сведения изготовителя; не нужно мочить или поджигать её для эксперимента."],
+  ["Металл и стекло",["FE 40 — сталь (например, некоторые консервные банки).","ALU 41 — алюминий (например, банки от напитков).","GL 70 — бесцветное стекло; GL 71 — зелёное; GL 72 — коричневое."],"Сдавать в массовый сбор можно подходящую пустую упаковку. Керамика, хрусталь и оконное стекло отличаются от стеклянных бутылок и банок и не относятся к обычному сбору стеклотары. Изъятие металла магнитом не определяет все виды металла; достаточно различать привычную тару и предметы, которым нужен специальный маршрут."],
+  ["Упаковка из нескольких материалов",[],"Иногда в упаковке соединены бумага, пластик и металл. Обозначение C/ рядом с буквами может указывать на комбинированный материал. Состав помогает понять, для чего нужны отдельные технологии: бумагу можно отделять от других слоёв, но сделать это удаётся не для любой упаковки.\n\nНапример, картонные пакеты для напитков входят в московский сбор вторсырья по общим правилам оператора, а многослойные пакеты от снеков — это другой вид упаковки, со своими условиями. Не делай вывод о приёме только по слову “комбинированная”."]
+];
+
+const COMPLEX = [
+  {
+    id: "electronics",
+    title: "Электроника и техника",
+    short: "старые телефоны, зарядные устройства, наушники.",
+    art: "phone",
+    intro: "Сдай отдельно в пункт, который принимает электронику. Не клади её в синий или серый дворовый бак.",
+    chapters: [
+      [
+        "Почему это важно?",
+        "Телефон, наушники и зарядное устройство состоят из разных материалов. Внутри могут находиться металлы, пластик, электронные платы и аккумуляторы. При специальной переработке полезные материалы отделяют, а детали, требующие безопасного обращения, передают на соответствующую обработку."
+      ],
+      [
+        "Нужно ли разбирать прибор?",
+        "Нет. Не вскрывай устройство и не извлекай встроенный аккумулятор силой. Литиевые аккумуляторы могут загореться при повреждении. Перед сдачей целого устройства с аккумулятором уточни, что принимается именно такой предмет. При повреждении или вздутии аккумулятора заранее обратись к специализированному приёмщику или изготовителю за инструкцией; не используй обычный сбор."
+      ],
+      [
+        "Куда обращаться в Москве?",
+        "Телефон, наушники, провода или мелкий прибор — в специализированный пункт электроники или участвующий в сборе магазин; сначала проверь список предметов. Не все экоцентры принимают технику. В частности, городская площадка «Экотехпром» на Подольских Курсантов не принимает электронику и провода.\n\nХолодильник, стиральная машина и другая подходящая крупная техника — городской сервис «Вывоз ненужных вещей». Выбери предмет и проверь доступность вывоза по адресу и условия в сервисе."
+      ]
+    ],
+    takeaway: "Даже маленькая техника — не обычная пластиковая упаковка. Рабочие вещи можно сначала предложить для повторного использования или ремонта.",
+    sources: "M07 M08 M10 M11 S03 S04",
+    links: [
+      [
+        "Найти пункты приёма электроники",
+        "M10"
+      ],
+      [
+        "Городской вывоз крупной техники",
+        "M11"
+      ]
+    ],
+    related: [
+      "Как сдавать батарейки",
+      "battery"
+    ]
+  },
+  {
+    id: "toothbrush",
+    title: "Зубные щётки",
+    short: "даже мелкий пластик имеет свой маршрут.",
+    art: "s-brush",
+    intro: "Обычную использованную ручную щётку можно собирать отдельно и сдать в пункт, который принимает зубные щётки. Электрическая щётка — это электроника.",
+    chapters: [
+      [
+        "Почему она не как пластиковая бутылка?",
+        "Щётка небольшая и состоит из разных частей: ручки, щетинок, иногда мягких накладок. Мелкие предметы трудно отобрать из общего потока, даже если ручка сделана из подходящего пластика. Для отдельных партий у специализированных пунктов другой способ сбора."
+      ],
+      [
+        "Как сдать?",
+        "Определи, обычная это щётка или электрическая. Обычную очисти от остатков пасты, высуши и проверь правила нужного пункта. Не надо отрезать головку или вынимать щетинки, если конкретная площадка этого не требует. Электрические модели следуют маршруту электроники; не разбирай встроенный аккумулятор."
+      ],
+      [
+        "Где сдать?",
+        "В экоцентре «Экотехпром» на Подольских Курсантов ручные зубные щётки принимают внутри помещения. Уточни текущий список и часы. Через наружные окна щётки не принимают. Можно также проверить правила других экоцентров. Если отдельного маршрута для обычной ручной щётки сейчас нет, она не должна попадать в синий бак; для такой обычной неэлектрической вещи практический запасной вариант — смешанные отходы."
+      ]
+    ],
+    takeaway: "Размер и состав вещи имеют значение — даже маленький пластиковый предмет отличается от бутылки.",
+    sources: "M06 M07 M08",
+    links: [
+      [
+        "Правила приёма в экоцентрах Москвы",
+        "M06"
+      ]
+    ],
+    related: [
+      "Электроника и техника",
+      "complex/electronics"
+    ]
+  },
+  {
+    id: "films",
+    title: "Пакеты и плёнка",
+    short: "похожая упаковка бывает разной.",
+    art: "s-plastic",
+    intro: "Собирай отдельно те чистые пакеты и плёнки, которые подтверждённо принимает выбранный пункт. Остальную обычную упаковку, для которой приём не найден, отправляй в серый бак.",
+    chapters: [
+      [
+        "Почему все пакеты нельзя сдавать одинаково?",
+        "Некоторые сделаны из одного полиэтилена: например, с обозначениями 02 или 04. Другие упаковки состоят из нескольких соединённых материалов. От этого зависят технологии переработки и правила приёма."
+      ],
+      [
+        "Как не перепутать?",
+        "Посмотри обозначение на самой упаковке и примеры в списке пункта. Пакет с металлическим блеском изнутри может быть многослойным, но внешний вид сам по себе не определяет точный состав. Если маркировки нет и пункт не описывает такой предмет, не угадывай материал по блеску, растяжению или звуку."
+      ],
+      [
+        "Куда сдавать в Москве?",
+        "У «Собиратора» есть отдельные правила приёма полиэтиленовых пакетов и плёнок. Проверь конкретную московскую площадку и тип упаковки. У городского экоцентра «Экотехпром» другие правила: например, на Подольских Курсантов не принимают пакеты-майки и пузырчатую плёнку. Список одного пункта не действует для всех точек города."
+      ]
+    ],
+    takeaway: "Найти подтверждённый маршрут важнее, чем пытаться определить состав каждой плёнки на глаз. Пакет, который ещё цел, можно использовать повторно.",
+    sources: "M05 M07 M09 M10 R01 S02",
+    links: [
+      [
+        "Правила приёма пакетов и плёнки",
+        "M09"
+      ],
+      [
+        "Пункты в Москве",
+        "M10"
+      ]
+    ],
+    related: [
+      "Разобраться в коде 04",
+      "materials/ldpe04"
+    ]
+  },
+  {
+    id: "foam",
+    title: "Пенопласт и вспенённая упаковка",
+    short: "особый случай кода 06.",
+    art: "foam",
+    intro: "Не отправляй упаковку из вспенённого полистирола в обычный синий бак. Если хочешь сдать её отдельно, ищи пункт, который прямо принимает этот материал.",
+    chapters: [
+      [
+        "Как понять, что это за материал?",
+        "Вспенённый полистирол — лёгкий пористый пластик. Например, из него делают некоторые подложки и защитную упаковку с заметными гранулами. Проверь обозначение PS 06. Не всякая мягкая или вспенённая упаковка сделана из полистирола; другие материалы требуют отдельной проверки."
+      ],
+      [
+        "Почему не вместе с обычным пластиком?",
+        "У такого материала особая плотность и форма: для его сбора и переработки может требоваться отдельная технология. Общие правила городского оператора исключают вспенённый PS; колоколы не принимают PS, а экоцентр на Подольских Курсантов исключает и вспенённые подложки. Если конкретное место для чистой бытовой упаковки не найдено, выбери серый бак. Строительные материалы к этой рекомендации не относятся."
+      ]
+    ],
+    takeaway: "Одинаковая цифра 6 может быть у разных форм пластика, которые принимают по разным правилам.",
+    sources: "M01 M05 M07 S02",
+    links: [],
+    related: [
+      "Полистирол · код 06",
+      "materials/ps06"
+    ]
+  }
+];
+
+function learnSources(ids) {
+  const groups = [
+    ['M', 'Правила и пункты приёма в Москве'],
+    ['R', 'Маркировка упаковки'],
+    ['S', 'Материалы и технологии · международные источники']
+  ];
+  const seen = new Set();
+  const sections = groups.map(([prefix,title]) => {
+    const links = ids.split(' ').filter(id => id.startsWith(prefix))
+      .flatMap(id => LEARN_SOURCES[id]).map(([label,url]) => {
+        if (seen.has(url)) return '';
+        seen.add(url);
+        return external(url, label);
+      }).join('');
+    return links ? `<section class="sources"><h3>${title}</h3>${links}</section>` : '';
+  });
+  return `<details class="references"><summary>Источники</summary>
+    <p class="note">Дата проверки — 30.12.2026</p>${sections.join('')}</details>`;
 }
 
-function screenPET() {
-  app.innerHTML = `<h1>Пластик PET 01</h1>
-    <p class="sub">Материалы и маркировка</p>
-    <article class="stage lesson">
-      <h2>Где встречается этот код?</h2>
-      <p>В нашем примере из PET сделана сама бутылка. На упаковке этот пластик обозначают буквами PET и числом 01.</p>
-      <h2>А крышка и плёнка?</h2>
-      <p>У них могут быть другие коды. Например, PP 05 обозначает полипропилен, а PVC 03 — ПВХ. Код на бутылке не определяет, куда сдавать все её части.</p>
-    </article>
-    ${lessonList(['pet'])}
-    ${sourcesHTML(['M3','M6','S1'])}
-    <button class="back" data-go="learn/materials">Все материалы и маркировка →</button>`;
+function lessonButton(label, path, style='back') {
+  return `<button class="${style}" data-go="learn/${path}">${esc(label)} →</button>`;
+}
+
+function lessonText(text) {
+  return text.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
+}
+
+function takeaway(text) {
+  return `<aside class="easy takeaway"><h2>Главное, что стоит запомнить</h2>${lessonText(text)}</aside>`;
+}
+
+function processHTML() {
+  return `<p class="sub">Ты разделяешь отходы дома. Так полезные материалы остаются чище, и у них больше шансов превратиться в новые вещи.</p>
+    <figure class="stage process" aria-label="Два раздельных потока отходов в Москве">
+      <div class="streams">
+        <div class="blue"><b>Синий бак</b><small>Чистое вторсырьё</small>
+          <div class="step">Отдельный вывоз</div>
+          <div class="step">Сортировка вторсырья</div>
+          <small>Отбирают пригодные материалы. Остаётся непригодная часть.</small>
+        </div>
+        <div class="gray"><b>Серый бак</b><small>Смешанные отходы</small>
+          <div class="step">Отдельный вывоз</div>
+          <div class="step">Сортировка смешанных отходов</div>
+          <small>Отбирают те пригодные материалы, которые удаётся выделить. Остальное не подходит.</small>
+        </div>
+      </div>
+      <h2>Результат для каждого потока</h2>
+      <div class="outcome selected"><b>Отобранные материалы</b> → переработка</div>
+      <div class="outcome"><b>Остаток</b> → дальнейшая обработка или размещение</div>
+      <figcaption>Батарейки и технику сдают отдельно — они не относятся к этим двум потокам.</figcaption>
+    </figure>
+    ${takeaway('Сортировка дома не заменяет работу завода. Она помогает заводу сохранить больше пригодного сырья.')}
+    ${PROCESS_QUESTIONS.map(([q,a]) => `<details class="references question">
+      <summary>${esc(q)}</summary>${lessonText(a)}</details>`).join('')}
+    <h2>Во что могут превратиться материалы?</h2>
+    <p class="sub">Это примеры. Путь каждой партии зависит от качества сырья и технологии.</p>
+    ${CHAINS.map(([art,title,path,description]) => `<section class="stage chain">
+      ${artSVG(art)}<b>${esc(title)}</b><p class="path">${esc(path)}</p><p>${esc(description)}</p>
+    </section>`).join('')}
+    <p>Необязательно сортировать всё идеально с первого дня. Начни с понятных предметов и постепенно расширяй свои знания. Если вещь ещё пригодна, её можно использовать снова или передать другому человеку — это особенно полезно до того, как она станет отходом.</p>
+    ${lessonButton('Разобраться в маркировке','materials','cta')}
+    ${learnSources('M01 M02 M03 M08 S02 S05 S06 S07 S08 S09 S10')}`;
+}
+
+function materialsHTML() {
+  return `<p class="sub">На упаковке можно найти цифры и буквы, которые обозначают материал. Они помогают понять, из чего сделана вещь, но не гарантируют её приём на переработку.</p>
+    <figure class="stage mark">
+      <div class="mark-row"><b>01</b><span>← Код материала</span></div>
+      <div class="mark-row"><b>PET</b><span>← Название материала</span></div>
+      <div class="sample"><span>${artSVG('part-petbody')}Бутылка · 01 PET</span>
+        <span>${artSVG('part-petcap')}Крышка · 05 PP</span></div>
+      <figcaption>Ищи обозначение на дне, корпусе или этикетке. У крышки и упаковки могут быть разные материалы.</figcaption>
+    </figure>
+    <h2>Коды пластика</h2>
+    <p class="sub">Примеры помогут сориентироваться. Точный состав по виду предмета не определить.</p>
+    <div class="codes">${PLASTICS.map(p => `<button class="item topic code" data-go="learn/materials/${p.id}">
+      <b>${p.code.slice(0,2)}</b><span>${p.code.slice(3)}<small>${esc(p.short)}</small></span>
+    </button>`).join('')}</div>
+    <h2>Другие обозначения</h2>
+    ${OTHER_MARKS.map(([title,codes,text],i) => `<details class="references other">
+      <summary>${esc(title)}</summary>
+      ${codes.map(code => lessonText(code)).join('')}${lessonText(text)}
+      ${i === 0 ? lessonButton('Чем отличается обёртка от еды?', 'wrap') +
+        lessonButton('Почему кофейный стаканчик отличается от обычной бумаги?', 'cup') : ''}
+    </details>`).join('')}
+    ${takeaway('Маркировка говорит, из чего сделана упаковка. Правило приёма говорит, куда её сдавать. Это две разные вещи.')}
+    ${lessonButton('Разобраться со сложными отходами','complex','cta')}
+    ${learnSources('M01 M05 R01 R02 S01 S02 S09')}`;
+}
+
+function complexArt(art) {
+  if (art.startsWith('s-')) return artSVG(art);
+  const shape = art === 'phone'
+    ? '<rect x="34" y="12" width="52" height="96" rx="9"/><path d="M47 22h26M52 98h16M34 88h52"/>'
+    : '<path d="M12 43l55-21 41 19-54 23zM12 43v33l42 22 54-22V41M54 64v34"/><circle cx="27" cy="63" r="4"/><circle cx="42" cy="78" r="4"/><circle cx="69" cy="77" r="4"/><circle cx="91" cy="61" r="4"/>';
+  return `<svg class="art" viewBox="0 0 120 120" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">${shape}</svg>`;
+}
+
+function complexHTML() {
+  return `<p class="sub">Некоторые вещи сделаны из нескольких материалов, слишком малы для обычной сортировки или требуют безопасной обработки. Узнай, как поступить с ними в Москве.</p>
+    <div class="topics">${COMPLEX.map(t => `<button class="item topic" data-go="learn/complex/${t.id}">
+      ${complexArt(t.art)}<span>${esc(t.title)}<small>${esc(t.short)}</small></span>
+    </button>`).join('')}</div>
+    ${learnSources('M07 M08 M09 S02 S03')}`;
+}
+
+function screenDirection(d) {
+  const render = {recycling:processHTML, materials:materialsHTML, complex:complexHTML};
+  app.innerHTML = `<div class="study"><h1>${d.title}</h1>${render[d.id]()}</div>`;
+}
+
+function screenLesson(t) {
+  const group = t.code ? 'materials' : 'complex';
+  const heading = t.code ? `<h1>${t.title}</h1><p class="sub">${t.material}</p>`
+    : `<h1>${t.title}</h1><aside class="easy"><p>${t.intro}</p></aside>`;
+  const links = (t.links || []).map(([label,source]) =>
+    external(LEARN_SOURCES[source][0][1], label, 'place')).join('');
+  app.innerHTML = `<div class="study">
+    ${heading}
+    <article class="stage lesson">${t.chapters.map(([q,a]) =>
+      `<section><h2>${esc(q)}</h2>${lessonText(a)}</section>`).join('')}</article>
+    ${takeaway(t.takeaway)}
+    ${links}
+    ${t.related ? lessonButton(...t.related) : ''}
+    ${t.id === 'pet01' ? lessonButton('Подробнее о ПЭТ-бутылке','pet') : ''}
+    ${lessonButton(t.code ? 'Все материалы и маркировка' : 'Все сложные отходы',group)}
+    ${learnSources(t.sources)}
+  </div>`;
 }
 
 function screenTopic(it) {
@@ -921,78 +1341,6 @@ function icon(path, color) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 }
 
-// Согласие относится только к этой версии условий и этому счётчику.
-const consentKey = 'eco-sort-moscow:metrika:116414632:v1';
-let visitStarted = false;
-let pendingVisit;
-let choice = readChoice();
-
-function readChoice() {
-  try {
-    const saved = localStorage.getItem(consentKey);
-    return saved === 'yes' ? 'yes' : '';
-  } catch {
-    return '';
-  }
-}
-
-async function countOpening() {
-  if (choice !== 'yes' || visitStarted) return;
-  visitStarted = true;
-  try {
-    pendingVisit = new AbortController();
-    // Только один GET. Не даём стороннему скрипту доступ к странице и Telegram.
-    const counter = new URL('https://mc.yandex.ru/watch/116414632');
-    counter.searchParams.set('page-url', 'https://morveradsound.github.io/eco-sort-moscow/index.html');
-    await fetch(counter, {
-      mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
-      redirect: 'error', cache: 'no-store', signal: pendingVisit.signal
-    });
-  } catch {
-    // Блокировка, отзыв или отсутствие сети не влияют на приложение. Без повторов.
-  } finally {
-    pendingVisit = undefined;
-  }
-}
-
-function showPrivacy(notice = '') {
-  const panel = app.querySelector('.privacy');
-  if (!panel) return;
-  const enabled = choice === 'yes';
-  panel.innerHTML = `<summary>Конфиденциальность и аналитика · ${enabled ? 'вкл.' : 'выкл.'}</summary>
-    <p>Приложение работает и без аналитики. Если разрешишь, Яндекс Метрика получит один запрос за открытие для оценки числа посетителей и визитов.</p>
-    <p>Яндекс увидит IP-адрес, технические сведения браузера и постоянный адрес приложения без параметров. Мы не отправляем cookies, данные Telegram, ответы, прогресс и переходы по разделам.</p>
-    <p>Согласие сохраняется в этом браузере до отзыва или очистки данных сайта. Здесь же можно отозвать согласие для следующих открытий. Отзыв не удалит уже отправленные сведения.</p>
-    <p>${external('https://yandex.ru/legal/confidential/', 'Политика конфиденциальности Яндекса')}</p>
-    <div class="choices">${enabled ? '<button data-choice="no">Отозвать согласие</button>' :
-      '<button data-choice="no">Отказаться</button><button data-choice="yes">Разрешить аналитику</button>'}</div>
-    <p role="status"></p>`;
-  panel.querySelector('[role="status"]').textContent = notice;
-  panel.onclick = event => {
-    const button = event.target.closest('button[data-choice]');
-    if (!button || !event.isTrusted) return;
-    choice = button.dataset.choice;
-    let message = choice === 'yes' ? 'Аналитика разрешена.' : 'Аналитика отключена.';
-    try {
-      if (choice === 'yes') localStorage.setItem(consentKey, choice);
-      else localStorage.removeItem(consentKey);
-    } catch {
-      message += ' Выбор действует до закрытия страницы. Для сброса прошлых настроек очисти данные сайта.';
-    }
-    if (choice === 'yes') countOpening();
-    else pendingVisit?.abort();
-    showPrivacy(message);
-    panel.querySelector('summary').focus({preventScroll:true});
-  };
-}
-
-window.addEventListener('storage', event => {
-  if (event.key !== consentKey && event.key !== null) return;
-  choice = readChoice();
-  if (choice !== 'yes') pendingVisit?.abort();
-  showPrivacy();
-});
-
 function screenHome() {
   const pin = icon('M16 29S6 19 6 12a10 10 0 1 1 20 0c0 7-10 17-10 17ZM20 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0','#0b7440');
   function tile(id, style, image) {
@@ -1022,9 +1370,7 @@ function screenHome() {
       ${tile('places','secondary',pin)}
       ${tile('quiz','row',icon('M26 14v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h13M10 15l6 6L29 4','#2f6e96'))}
       ${tile('progress','row progress',icon('M5 26V18M15 26V11M25 26V4M2 27h27','#6f6a62'))}
-    </nav>
-    <details class="privacy"></details></div>`;
-  showPrivacy();
+    </nav></div>`;
   app.querySelectorAll('[data-route]:enabled').forEach(button => {
     button.onclick = () => go(button.dataset.route);
   });
@@ -1057,8 +1403,15 @@ function routeName() {
   return location.hash.startsWith('#/') ? location.hash.slice(2) : 'home';
 }
 
+function findLesson(route) {
+  if (route === 'learn/pet01') return PLASTICS.find(t => t.id === 'pet01');
+  return PLASTICS.find(t => route === 'learn/materials/' + t.id) ||
+    COMPLEX.find(t => route === 'learn/complex/' + t.id);
+}
+
 function parentRoute(route) {
-  if (route === 'learn/pet01') return 'learn/materials';
+  const lesson = findLesson(route);
+  if (lesson) return lesson.code ? 'learn/materials' : 'learn/complex';
   if (DIRECTIONS.some(d => route === 'learn/' + d.id)) return 'learn';
   const topic = ITEMS.find(it => route === 'learn/' + it.id);
   if (topic) return 'item/' + topic.id;
@@ -1067,7 +1420,8 @@ function parentRoute(route) {
 }
 
 function go(route) {
-  history.replaceState({...history.state, y:scrollY, expanded:!!app.querySelector(".references[open]")}, '');
+  const opened = Array.from(app.querySelectorAll('details'), el => el.open);
+  history.replaceState({...history.state, y:scrollY, opened}, '');
   history.pushState({from:routeName()}, '', '#/' + route);
   draw();
 }
@@ -1075,6 +1429,7 @@ function go(route) {
 function draw() {
   const route = routeName();
   const item = ITEMS.find(it => route === 'item/' + it.id);
+  const lesson = findLesson(route);
   const direction = DIRECTIONS.find(d => route === 'learn/' + d.id);
   const topic = ITEMS.find(it => route === 'learn/' + it.id);
   header.hidden = route === 'home';
@@ -1088,8 +1443,8 @@ function draw() {
     screenPlaces();
   } else if (direction) {
     screenDirection(direction);
-  } else if (route === 'learn/pet01') {
-    screenPET();
+  } else if (lesson) {
+    screenLesson(lesson);
   } else if (topic) {
     screenTopic(topic);
   } else if (item) {
@@ -1098,8 +1453,9 @@ function draw() {
   else app.innerHTML = '<h1>Страница не найдена</h1><p>Проверь ссылку или вернись на главную.</p>';
 
   const from = history.state?.from;
-  const references = app.querySelector('.references');
-  if (references && history.state?.expanded) references.open = true;
+  app.querySelectorAll('details').forEach((el,i) => {
+    el.open = !!history.state?.opened?.[i];
+  });
   const parent = from || parentRoute(route);
   backEl.textContent = parent === 'catalog' ? '← В каталог'
     : parent === 'learn' ? '← К направлениям'
@@ -1133,7 +1489,6 @@ function goBack() {
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', draw);
 draw();
-countOpening();
 </script>
 </body>
 </html>

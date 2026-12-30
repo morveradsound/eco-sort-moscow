@@ -126,6 +126,113 @@ def check_topic(page, item):
     expect(page.locator(".cta[data-topic]")).to_be_in_viewport()
 
 
+LEARN = (ROOT / "ITERATION_0.2.1_LEARN.md").read_text(encoding="utf-8")
+
+
+def check_sources(page, *keys):
+    sources = page.locator("details.references").filter(has=page.get_by_text("Источники", exact=True))
+    expect(sources).to_have_count(1)
+    expect(sources.locator(".sources a").first).not_to_be_visible()
+    sources.locator("summary").click()
+    expect(sources).to_contain_text("30.12.2026")
+    links = [link.get_attribute("href") for link in sources.locator("a").all()]
+    assert len(links) == len(set(links)) > 0
+    assert all(url.startswith("https://") and url in LEARN for url in links)
+    for key in keys:
+        line = next(line for line in LEARN.splitlines() if line.startswith(f"| L-{key} |"))
+        assert re.search(r"\((https://[^)]+)\)", line)[1] in links, (key, page.url)
+    assert not re.search(r"L-[MRS]\d\d", page.locator("main").inner_text())
+    check_width(page)
+    sources.locator("summary").click()
+
+
+def check_learning(page):
+    def follow(path):
+        page.locator(f'[data-go="learn/{path}"]').click()
+        expect(page).to_have_url(re.compile(f"#/learn/{path}$"))
+        check_width(page)
+
+    def back(path):
+        page.locator("#back").click()
+        expect(page).to_have_url(re.compile(f"#/{path}$"))
+
+    follow("recycling")
+    streams = page.locator(".process .streams > div")
+    expect(streams).to_have_count(2)
+    for i, label in enumerate(["Синий бак", "Серый бак"]):
+        expect(streams.nth(i)).to_contain_text(label)
+        expect(streams.nth(i)).to_contain_text("Отдельный вывоз")
+        expect(streams.nth(i)).to_contain_text("Сортировка")
+    expect(page.locator(".outcome")).to_have_count(2)
+    expect(page.locator(".process")).to_contain_text("Остаток")
+    expect(page.locator(".process figcaption")).to_contain_text("Батарейки и технику сдают отдельно")
+    expect(page.locator(".chain")).to_have_count(5)
+    expect(page.locator(".question")).to_have_count(4)
+    for summary in page.locator(".question summary").all():
+        summary.click()
+    expect(page.locator(".question[open]")).to_have_count(4)
+    check_sources(page, "M01", "M03", "S05", "S10")
+    follow("materials")
+    page.go_back()
+    expect(page.locator(".question[open]")).to_have_count(4)
+    page.go_forward()
+    expect(page.locator(".code")).to_have_count(7)
+    check_sources(page, "M01", "R01", "S01")
+    for i, code in enumerate(("pet01", "hdpe02", "pvc03", "ldpe04", "pp05", "ps06", "other07"), 1):
+        follow("materials/" + code)
+        expect(page.locator("h1")).to_contain_text(f"0{i} {code[:-2].upper()}")
+        assert 2 <= page.locator(".lesson section").count() <= 3
+        expect(page.locator(".takeaway")).to_be_visible()
+        check_sources(page, "M01", "R01")
+        if code in ("ldpe04", "ps06"):
+            follow("complex/films" if code == "ldpe04" else "complex/foam")
+            back("learn/materials/" + code)
+        back("learn/materials")
+        expect(page.locator(".code").nth(i-1)).to_be_in_viewport()
+    expect(page.locator(".other")).to_have_count(3)
+    for summary in page.locator(".other summary").all():
+        summary.click()
+    check_width(page)
+    follow("wrap")
+    page.locator("summary").click()
+    page.locator("#practice").click()
+    expect(page.locator(".verdict")).to_be_visible()
+    back("learn/wrap")
+    expect(page.locator(".references[open]")).to_be_visible()
+    back("learn/materials")
+    expect(page.locator(".other[open]")).to_have_count(3)
+    follow("complex")
+    expect(page.locator(".topics button")).to_have_count(4)
+    check_sources(page, "M07", "S03")
+    cases = [
+        ("electronics", "Электроника и техника", "M11", "S04", "battery"),
+        ("toothbrush", "Зубные щётки", "M06", "M07", "complex/electronics"),
+        ("films", "Пакеты и плёнка", "M09", "S02", "materials/ldpe04"),
+        ("foam", "Пенопласт и вспенённая упаковка", "M05", "S02", "materials/ps06"),
+    ]
+    for key, title, source, extra, related in cases:
+        follow("complex/" + key)
+        expect(page.locator("h1")).to_have_text(title)
+        expect(page.locator(".takeaway")).to_be_visible()
+        assert page.locator(".lesson section").count() >= 2
+        check_sources(page, source, extra)
+        if key != "foam":
+            line = next(line for line in LEARN.splitlines() if line.startswith(f"| L-{source} |"))
+            assert re.search(r"\((https://[^)]+)\)", line)[1] in [
+                link.get_attribute("href") for link in page.locator(".place").all()]
+        if key == "films":
+            expect(page.locator('[data-topic="pet"],[data-go*="pet"]')).to_have_count(0)
+        follow(related)
+        back("learn/complex/" + key)
+        back("learn/complex")
+    back("learn/materials")
+    back("learn/recycling")
+    back("learn")
+    for path in ("materials", "complex"):
+        follow(path)
+        back("learn")
+
+
 def check_app(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 760}, is_mobile=True, has_touch=True)
     page.set_default_timeout(5000)
@@ -134,6 +241,14 @@ def check_app(browser, width):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     # Даём странице обычный URL для History API без сетевого запроса.
     url = "https://app.test/index.html"
+    unexpected = []
+
+    def block_external(route):
+        unexpected.append(route.request.url.split("?")[0])
+        route.abort()
+
+    # Только локальная копия приложения и явно имитированные переходы «Где сдать».
+    page.context.route("**/*", block_external)
     page.route(url, lambda route: route.fulfill(path=ROOT / "index.html"))
     page.goto(url)
     heading = page.locator("h1")
@@ -174,50 +289,7 @@ def check_app(browser, width):
     expect(page.locator("main")).not_to_contain_text("Повседневные предметы")
     assert directions.locator(".primary").bounding_box()["width"] == directions.bounding_box()["width"]
     check_width(page)
-    for direction, example in [("recycling", "pet"), ("materials", "wrap"),
-                               ("complex", "battery"), ("recycling", "can")]:
-        page.locator(f'[data-go="learn/{direction}"]').click()
-        expect(page).to_have_url(re.compile(f"#/learn/{direction}$"))
-        check_width(page)
-        if direction == "complex":
-            expect(page.locator('[data-topic="pet"], [data-go="learn/pet01"]')).to_have_count(0)
-            expect(page.get_by_text("Мягкие пакеты и плёнка")).to_be_visible()
-        if direction == "recycling":
-            expect(page.locator(".process .streams b")).to_have_text([
-                "Синий бак", "Серый бак", "Отобрали", "Не отобрали"])
-            expect(page.locator(".process figcaption")).to_contain_text("Батарейки сдают отдельно")
-            expect(page.locator(".references[open]")).to_have_count(0)
-            page.locator("summary").click()
-            for key in ("M1", "M3"):
-                line = next(line for line in CONTENT.splitlines() if line.startswith(f"- **{key}**"))
-                href = re.search(r"https://\S+", line)[0]
-                expect(page.locator(f'.sources a[href="{href}"]')).to_be_visible()
-            check_width(page)
-            page.locator("summary").click()
-        if direction == "materials":
-            expect(page.locator(".chip")).to_have_count(7)
-            page.locator('[data-go="learn/pet01"]').click()
-            expect(heading).to_have_text("Пластик PET 01")
-            check_width(page)
-            page.locator("#back").click()
-            expect(heading).to_have_text("Материалы и маркировка")
-        page.locator(f'[data-topic="{example}"]').click()
-        name = heading.inner_text()
-        page.locator("summary").click()
-        page.locator("#practice").click()
-        expect(page.locator(".verdict")).to_be_visible()
-        expect(heading).to_have_text(name)
-        if example == "pet":
-            page.locator('[data-go="learn/pet01"]').click()
-            expect(heading).to_have_text("Пластик PET 01")
-            page.locator("#back").click()
-            expect(page.locator(".verdict")).to_be_visible()
-        page.locator("#back").click()
-        expect(page.locator(".references[open]")).to_be_visible()
-        page.locator("#back").click()
-        expect(page).to_have_url(re.compile(f"#/learn/{direction}$"))
-        page.locator("#back").click()
-        expect(page.locator(".directions")).to_be_visible()
+    check_learning(page)
     page.locator("#back").click()
     expect(heading).to_have_text("Сортировка мусора")
     for route in ("quiz", "progress"):
@@ -248,95 +320,28 @@ def check_app(browser, width):
         page.locator(control).click()
         expect(page).to_have_url(re.compile(f"#/item/{item}$"))
         expect(page.locator(".verdict")).to_be_visible()
+    page.goto(url + "#/learn/pet01")
+    expect(heading).to_have_text("01 PET / PETE")
+    check_sources(page, "R01", "S06")
+    page.locator("#back").click()
+    expect(heading).to_have_text("Материалы и маркировка")
+    page.goto(url + "#/item/pet")
+    page.locator('[data-go="learn/pet01"]').click()
+    expect(heading).to_have_text("01 PET / PETE")
+    page.locator("#back").click()
+    expect(page.locator(".verdict")).to_be_visible()
+    assert not unexpected, unexpected
     assert not errors, errors
     page.close()
-    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 3 направления, 4 ссылки, «Скоро» и возврат — OK")
-
-
-def check_privacy(browser, width):
-    context = browser.new_context(viewport={"width": width, "height": 760}, is_mobile=True, has_touch=True)
-    page = context.new_page()
-    page.set_default_timeout(5000)
-    errors, requests = [], []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    clean = "https://morveradsound.github.io/eco-sort-moscow/index.html"
-    entry = clean + "?name=PRIVATE&tgWebAppStartParam=PRIVATE"
-    target = "https://mc.yandex.ru/watch/116414632"
-    expected = target + "?page-url=https%3A%2F%2Fmorveradsound.github.io%2Feco-sort-moscow%2Findex.html"
-    context.add_cookies([{"name": "probe", "value": "PRIVATE", "url": target,
-                          "sameSite": "None", "secure": True}])
-    page.add_init_script("""window.Telegram = {WebApp: {initData: 'PRIVATE',
-        initDataUnsafe: {user: {id: 12345678, first_name: 'PRIVATE'}}}};
-        localStorage.setItem('test-progress', 'PRIVATE');""")
-
-    def intercept(route):
-        req = route.request
-        if req.is_navigation_request() and req.url.split("#")[0] == entry:
-            route.fulfill(path=ROOT / "index.html")
-            return
-        requests.append(req)
-        # Не отправляем тестовые визиты в реальный счётчик.
-        if len(requests) == 1:
-            route.fulfill(status=204)
-        else:
-            route.abort()
-
-    context.route("**/*", intercept)
-    panel = page.locator(".privacy")
-    allow = panel.locator('[data-choice="yes"]')
-    deny = panel.locator('[data-choice="no"]')
-    home = entry + "#tgWebAppData=PRIVATE"
-    page.goto(home, referer="https://example.org/?token=PRIVATE")
-    panel.locator("summary").click()
-    check_width(page)
-    assert not requests
-    deny.click()
-    page.reload()
-    page.locator('[data-route="catalog"]').click()
-    expect(page.locator(".grid .item")).to_have_count(10)
-    page.locator("#back").click()
-    expect(page.locator("h1")).to_have_text("Сортировка мусора")
-    panel.locator("summary").click()
-    assert not requests
-    with page.expect_request(target + "*"):
-        allow.click()
-    expect(deny).to_have_text("Отозвать согласие")
-    page.locator('[data-route="learn"]').click()
-    page.locator('[data-go="learn/recycling"]').click()
-    page.locator("#back").click()
-    page.locator("#back").click()
-    assert len(requests) == 1
-    # Сохранённое согласие, отказ сети и открытие карточки.
-    with page.expect_request(target + "*"):
-        page.reload()
-    page.locator('[data-route="catalog"]').click()
-    page.locator('[data-open="bag"]').click()
-    expect(page.locator(".verdict")).to_be_visible()
-    page.locator("#back").click()
-    page.locator("#back").click()
-    panel.locator("summary").click()
-    expect(deny).to_have_text("Отозвать согласие")
-    deny.click()
-    page.reload()
-    expect(panel.locator("summary")).to_contain_text("выкл.")
-    page.locator('[data-route="places"]').click()
-    expect(page.locator(".places a")).to_have_count(4)
-    assert len(requests) == 2, len(requests)
-    for req in requests:
-        headers = req.all_headers()
-        assert req.method == "GET" and req.url == expected and req.post_data is None
-        assert "referer" not in headers and "cookie" not in headers
-        assert "PRIVATE" not in str(headers) and "12345678" not in str(headers)
-    assert not errors, errors
-    context.close()
-    print(f"{width} px: согласие, отказ, отзыв, один запрос и блокировка сети — OK")
+    print(f"{width} px: 10 карточек, 9 блоков устойчивости, 10 тем, 5 цепочек, 7 кодов, 4 сложные темы, 4 ссылки, «Скоро» и возврат — OK")
 
 
 if __name__ == "__main__":
     assert hashlib.sha256((ROOT / "Index_V11.html").read_bytes()).hexdigest() == V11, "Изменён V11"
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r"metrika|mc\.yandex|116414632|data-choice|consentKey|<noscript|аналитик", html, re.I)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
-        for width in (320, 390):
+        for width in (320, 390, 430):
             check_app(browser, width)
-            check_privacy(browser, width)
         browser.close()
